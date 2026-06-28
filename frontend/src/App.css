@@ -97,6 +97,15 @@ input:focus-visible {
   font-weight: 700;
 }
 
+.narration-status {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--muted);
+  background: var(--preview-bg);
+  font-size: 0.95rem;
+}
+
 .button-group {
   display: flex;
   flex-wrap: wrap;
