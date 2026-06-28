@@ -1,0 +1,434 @@
+# Work Division Plan - StoryMirror
+
+## Project Name
+
+StoryMirror
+
+## Team Members
+
+| Name | GitLab Username | Primary Role |
+|---|---|---|
+| Archisha Singh | @archishasingh | Frontend, Product, Documentation, Demo |
+| Kontham Sri Harshit | @konthamsaisreeharshith99 | AI, Backend, Local Inference, Storage |
+
+---
+
+## Project Summary
+
+StoryMirror is an offline-first, CPU-first AI reader companion that helps writers understand how their story feels to a reader.
+
+The app lets users paste or upload story text, listen to an offline narration, and receive structured reader-style feedback about confusing sections, slow parts, emotional peaks, repetition, strong lines, and suggested fixes.
+
+The goal is to convert unstructured story text into clean structured feedback data while running fully offline on CPU.
+
+---
+
+## Hackathon Requirements Covered
+
+| Requirement | How StoryMirror Covers It | Owner |
+|---|---|---|
+| CPU-first inference | Uses local CPU-based model runtime such as Ollama CPU mode with `qwen2.5:1.5b` | Kontham Sri Harshit |
+| Offline-first app | Core features work without cloud APIs or internet | Both |
+| Unstructured to structured data | Converts story text into structured reader-feedback JSON | Kontham Sri Harshit |
+| Web/PWA MVP | Simple local web app using React, Vite, and FastAPI | Archisha Singh |
+| Strong copyleft license | Uses AGPL-3.0 license | Archisha Singh |
+| Repo documentation | README, SPEC, work plan, issues, checklist | Archisha Singh |
+| Local storage | Stores drafts, feedback, and metrics in SQLite | Kontham Sri Harshit |
+| Demo readiness | Offline demo with narration, analysis, and metrics | Both |
+
+---
+
+# Phase 1: Plan and Spec
+
+Deadline: Before 10AM
+
+## Phase 1 Goal
+
+Prepare the GitLab repository with all planning and specification documents required for submission.
+
+Required repo items:
+
+- README with project idea
+- Strong copyleft LICENSE file
+- Spec kit
+- GitLab issues with assignee, estimate, and due date
+- Work-division plan
+
+---
+
+## Phase 1 Task Split
+
+| Task | Owner | Estimate | Due |
+|---|---|---:|---|
+| Finalize project idea and one-line pitch | Archisha Singh | 20 min | Before 10AM |
+| Create and update `README.md` | Archisha Singh | 40 min | Before 10AM |
+| Add `LICENSE` file with AGPL-3.0 | Archisha Singh | 15 min | Before 10AM |
+| Create `docs/WORK_DIVISION.md` | Archisha Singh | 30 min | Before 10AM |
+| Create `docs/SPEC.md` | Archisha Singh | 45 min | Before 10AM |
+| Define structured feedback JSON schema | Kontham Sri Harshit | 30 min | Before 10AM |
+| Decide CPU model/runtime approach | Kontham Sri Harshit | 30 min | Before 10AM |
+| Create GitLab issues with assignees and estimates | Archisha Singh | 30 min | Before 10AM |
+| Review CPU-first and offline-first compliance | Both | 20 min | Before 10AM |
+
+---
+
+## Phase 1 Deliverables
+
+| File / Item | Owner | Status |
+|---|---|---|
+| `README.md` | Archisha Singh | To Do |
+| `LICENSE` | Archisha Singh | To Do |
+| `docs/SPEC.md` | Archisha Singh | To Do |
+| `docs/WORK_DIVISION.md` | Archisha Singh | To Do |
+| `docs/WIREFRAME.md` | Archisha Singh | To Do |
+| `docs/sample-story.txt` | Archisha Singh | To Do |
+| GitLab Issues | Archisha Singh | To Do |
+| Model/runtime decision | Kontham Sri Harshit | To Do |
+| Feedback JSON schema | Kontham Sri Harshit | To Do |
+
+---
+
+# Phase 2: MVP Development
+
+Deadline: Before lunch break
+
+## Phase 2 Goal
+
+Build a working offline demo using real story text.
+
+The MVP should show:
+
+1. User can paste or upload a story.
+2. App can narrate the story locally.
+3. App can analyze the story locally.
+4. App can generate structured reader feedback.
+5. App stores drafts and feedback locally.
+6. App shows that it works with Wi-Fi turned off.
+
+---
+
+## Person A: Archisha Singh
+
+Primary responsibility: Frontend, product flow, documentation, and demo.
+
+### Frontend Tasks
+
+| Task | Estimate | Due |
+|---|---:|---|
+| Set up React + Vite frontend | 30 min | Before lunch |
+| Create story input text area | 30 min | Before lunch |
+| Add `.txt` upload option | 30 min | Before lunch |
+| Build story display view | 30 min | Before lunch |
+| Add buttons for `Read`, `Analyze`, and `Save` | 30 min | Before lunch |
+| Create feedback display panel | 45 min | Before lunch |
+| Show confusing, slow, emotional, repetitive, and strong sections | 45 min | Before lunch |
+| Display confidence scores | 30 min | Before lunch |
+| Build simple metrics dashboard UI | 45 min | Before lunch |
+| Add basic loading and error states | 30 min | Before lunch |
+
+### Product and Demo Tasks
+
+| Task | Estimate | Due |
+|---|---:|---|
+| Prepare sample story for demo | 20 min | Before lunch |
+| Prepare offline demo script | 30 min | Before lunch |
+| Test full user journey | 30 min | Before lunch |
+| Check README and documentation accuracy | 20 min | Before lunch |
+| Record screenshots after MVP is ready | 20 min | Before lunch |
+
+---
+
+## Person B: Kontham Sri Harshit
+
+Primary responsibility: AI, backend, local inference, TTS, SQLite, and metrics.
+
+### Backend Tasks
+
+| Task | Estimate | Due |
+|---|---:|---|
+| Set up Python + FastAPI backend | 30 min | Before lunch |
+| Create `/analyze` API endpoint | 45 min | Before lunch |
+| Create `/tts` API endpoint | 45 min | Before lunch |
+| Create `/metrics` API endpoint | 30 min | Before lunch |
+| Add SQLite database setup | 45 min | Before lunch |
+| Store story drafts locally | 30 min | Before lunch |
+| Store feedback JSON locally | 30 min | Before lunch |
+| Store narration metadata locally | 30 min | Before lunch |
+
+### AI and TTS Tasks
+
+| Task | Estimate | Due |
+|---|---:|---|
+| Install and configure Ollama CPU mode | 30 min | Before lunch |
+| Pull local model `qwen2.5:1.5b` | 20 min | Before lunch |
+| Create analysis prompt for reader-style feedback | 45 min | Before lunch |
+| Force output into strict JSON schema | 45 min | Before lunch |
+| Add JSON validation | 30 min | Before lunch |
+| Integrate offline TTS using `pyttsx3` or `eSpeak` | 45 min | Before lunch |
+| Generate narration audio locally | 45 min | Before lunch |
+| Add CPU, memory, and inference-time logging | 45 min | Before lunch |
+
+---
+
+## MVP API Contract
+
+### Analyze Story
+
+Endpoint:
+
+```text
+POST /analyze
+```
+
+Request:
+
+```json
+{
+  "story_text": "Story text goes here..."
+}
+```
+
+Response:
+
+```json
+{
+  "overall_impression": "The story feels emotional but slightly slow in the middle.",
+  "reader_profile": "general_reader",
+  "confusing_sections": [],
+  "slow_sections": [],
+  "emotional_peaks": [],
+  "repetitive_lines": [],
+  "strong_lines": [],
+  "suggested_fixes": [],
+  "summary": "The story has a strong emotional core.",
+  "confidence_overall": 0.81
+}
+```
+
+Owner:
+
+```text
+Kontham Sri Harshit
+```
+
+---
+
+### Generate Narration
+
+Endpoint:
+
+```text
+POST /tts
+```
+
+Request:
+
+```json
+{
+  "story_text": "Story text goes here..."
+}
+```
+
+Response:
+
+```json
+{
+  "audio_file": "local/path/to/audio.wav",
+  "duration_seconds": 120,
+  "tts_engine": "offline_tts"
+}
+```
+
+Owner:
+
+```text
+Kontham Sri Harshit
+```
+
+---
+
+### Get Metrics
+
+Endpoint:
+
+```text
+GET /metrics
+```
+
+Response:
+
+```json
+{
+  "last_inference_time_seconds": 8.4,
+  "last_tts_time_seconds": 5.2,
+  "cpu_usage_percent": 64,
+  "memory_usage_mb": 850,
+  "offline_mode": true
+}
+```
+
+Owner:
+
+```text
+Kontham Sri Harshit
+```
+
+---
+
+# Phase 3: Repo Audit
+
+Deadline: Before 3PM
+
+## Phase 3 Goal
+
+Make the repository audit-ready with real checks.
+
+The hackathon rules say fake checklist jobs are not allowed. All checks must perform real validation.
+
+---
+
+## Phase 3 Task Split
+
+| Task | Owner | Estimate | Due |
+|---|---|---:|---|
+| Add `CONTRIBUTING.md` | Archisha Singh | 30 min | Before 3PM |
+| Add `CHANGELOG.md` | Archisha Singh | 20 min | Before 3PM |
+| Add final screenshots to README | Archisha Singh | 20 min | Before 3PM |
+| Add demo instructions to README | Archisha Singh | 20 min | Before 3PM |
+| Add frontend lint check | Archisha Singh | 30 min | Before 3PM |
+| Add backend formatting check | Kontham Sri Harshit | 30 min | Before 3PM |
+| Add backend lint check | Kontham Sri Harshit | 30 min | Before 3PM |
+| Add JSON schema validation test | Kontham Sri Harshit | 45 min | Before 3PM |
+| Add offline mode test | Kontham Sri Harshit | 45 min | Before 3PM |
+| Add CPU-only configuration check | Kontham Sri Harshit | 30 min | Before 3PM |
+| Add security/dependency scan | Both | 45 min | Before 3PM |
+| Set up GitLab CI pipeline | Both | 60 min | Before 3PM |
+| Run all checks on local GitLab runner | Both | 45 min | Before 3PM |
+
+---
+
+## Planned Repo Audit Checks
+
+At least 10 real checks should be included.
+
+| Check | Tool / Method | Owner |
+|---|---|---|
+| Frontend formatting | Prettier | Archisha Singh |
+| Frontend linting | ESLint | Archisha Singh |
+| Frontend build | `npm run build` | Archisha Singh |
+| Backend formatting | Black | Kontham Sri Harshit |
+| Backend import sorting | isort | Kontham Sri Harshit |
+| Backend linting | Ruff | Kontham Sri Harshit |
+| Backend type check | mypy | Kontham Sri Harshit |
+| Unit tests | pytest | Kontham Sri Harshit |
+| JSON schema validation | pytest + schema check | Kontham Sri Harshit |
+| Offline mode test | local test with no API keys | Kontham Sri Harshit |
+| Security scan | Bandit | Kontham Sri Harshit |
+| Dependency audit | npm audit / pip-audit | Both |
+
+---
+
+# Communication Plan
+
+## Working Style
+
+- Keep the MVP simple.
+- Do not add advanced features unless the basic flow works.
+- CPU-first and offline-first are more important than fancy UI.
+- Every feature must support the demo.
+- If something is blocked, tell the other person immediately.
+
+---
+
+## Checkpoints
+
+| Time | Checkpoint | Owner |
+|---|---|---|
+| Before 10AM | Phase 1 docs and issues complete | Archisha Singh |
+| Before lunch | MVP runs locally | Both |
+| Before demo | Offline mode tested with Wi-Fi off | Both |
+| Before 3PM | Repo audit checks green | Both |
+
+---
+
+# Demo Responsibility Split
+
+## Archisha Singh
+
+During demo:
+
+- Explain the problem and project goal
+- Show paste/upload story UI
+- Show narration controls
+- Show reader feedback panel
+- Explain why this helps writers
+- Explain roadmap and user value
+
+## Kontham Sri Harshit
+
+During demo:
+
+- Explain CPU-first setup
+- Explain local model and runtime
+- Explain offline TTS
+- Explain SQLite local storage
+- Show CPU, memory, and inference-time metrics
+- Confirm that no cloud APIs are used
+
+---
+
+# Final Demo Script
+
+1. Turn off Wi-Fi.
+2. Open StoryMirror locally.
+3. Paste or upload sample story.
+4. Click `Read`.
+5. Show offline narration.
+6. Click `Analyze`.
+7. Show structured feedback JSON.
+8. Show highlighted confusing, slow, emotional, repetitive, and strong sections.
+9. Edit one flagged line.
+10. Re-run analysis.
+11. Show metrics dashboard.
+12. Explain CPU-only and offline-first compliance.
+
+---
+
+# Definition of Done
+
+StoryMirror is ready for hackathon submission when:
+
+- README clearly explains the idea.
+- AGPL-3.0 license is present.
+- Spec kit is complete.
+- Work division plan is complete.
+- GitLab issues have assignees, estimates, and due dates.
+- App runs locally.
+- App works with Wi-Fi turned off.
+- Local narration works.
+- Local analysis works.
+- Structured feedback JSON is generated.
+- SQLite stores drafts and feedback.
+- CPU/memory/inference metrics are visible.
+- Repo audit checks are real and green.
+
+---
+
+# Ownership Summary
+
+| Area | Owner |
+|---|---|
+| Product idea | Archisha Singh |
+| README | Archisha Singh |
+| Spec documents | Archisha Singh |
+| GitLab issues | Archisha Singh |
+| Frontend UI | Archisha Singh |
+| Demo script | Archisha Singh |
+| Local model setup | Kontham Sri Harshit |
+| Backend API | Kontham Sri Harshit |
+| TTS integration | Kontham Sri Harshit |
+| SQLite storage | Kontham Sri Harshit |
+| Metrics logging | Kontham Sri Harshit |
+| JSON schema validation | Kontham Sri Harshit |
+| Offline testing | Both |
+| Final demo | Both |
