@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+pydantic
+requests
+psutil
+pyttsx3
+sqlalchemy
+pytest
+httpx2
+ruff
+black
+bandit

@@ -21,7 +21,7 @@ async function requestJson(path, options = {}) {
 export async function analyzeStory(storyText) {
   const data = await requestJson('/analyze', {
     method: 'POST',
-    body: JSON.stringify({ storyText, story_text: storyText, text: storyText }),
+    body: JSON.stringify({ story_text: storyText }),
   })
 
   return data.feedback || data.analysis || data
@@ -30,7 +30,7 @@ export async function analyzeStory(storyText) {
 export async function generateNarration(storyText) {
   return requestJson('/tts', {
     method: 'POST',
-    body: JSON.stringify({ storyText, story_text: storyText, text: storyText }),
+    body: JSON.stringify({ story_text: storyText }),
   })
 }
 
