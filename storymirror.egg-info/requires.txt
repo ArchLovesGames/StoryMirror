@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+pydantic
+requests
+psutil
+pyttsx3
+sqlalchemy

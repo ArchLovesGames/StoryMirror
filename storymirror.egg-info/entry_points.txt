@@ -1,0 +1,2 @@
+[console_scripts]
+storymirror = storymirror_cli:main
