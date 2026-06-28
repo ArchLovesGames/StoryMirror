@@ -350,7 +350,7 @@ function App() {
 
     try {
       const backendFeedback = await analyzeStory(storyText)
-      setFeedbackMode('backend')
+      setFeedbackMode(backendFeedback.source === 'fallback' ? 'mock' : 'backend')
       setReaderFeedback(backendFeedback)
       refreshMetrics()
     } catch {

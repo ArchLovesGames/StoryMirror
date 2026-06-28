@@ -75,7 +75,7 @@ async def analyze_endpoint(input_data: StoryInput):
     current_metrics = get_current_metrics()
 
     draft_id = save_draft(input_data.story_text)
-    save_feedback(draft_id, json.dumps(feedback.dict()))
+    save_feedback(draft_id, json.dumps(feedback.model_dump()))
     save_metrics(
         draft_id=draft_id,
         operation="analyze",

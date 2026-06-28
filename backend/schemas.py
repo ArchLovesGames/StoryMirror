@@ -60,6 +60,7 @@ class StoryFeedback(BaseModel):
     suggested_fixes: List[SuggestedFix] = Field(default_factory=list)
     summary: str
     confidence_overall: float
+    source: str = "ollama"
 
 
 class HealthResponse(BaseModel):

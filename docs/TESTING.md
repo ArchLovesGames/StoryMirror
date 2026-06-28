@@ -6,6 +6,8 @@ From the repository root:
 
 ```bash
 source .venv/bin/activate
+ollama serve
+ollama pull qwen2.5:1.5b
 uvicorn backend.main:app --reload
 ```
 
@@ -55,6 +57,8 @@ curl -X POST http://127.0.0.1:8000/tts \
   -d '{"story_text":"Hello from StoryMirror."}'
 ```
 
+The `/analyze` response should show `source: "ollama"` when Ollama is running and `source: "fallback"` when the local model is unavailable.
+
 ## Local Check Commands
 
 ```bash
@@ -66,7 +70,7 @@ npm run lint
 npm run build
 
 cd ..
-STORYMIRROR_DATA_DIR=/tmp/storymirror-test-data .venv/bin/python -m pytest -o cache_dir=/tmp/storymirror-pytest-cache
+STORYMIRROR_DATA_DIR=/tmp/storymirror-test-data .venv/bin/python -m pytest tests -o cache_dir=/tmp/storymirror-pytest-cache
 RUFF_CACHE_DIR=/tmp/storymirror-ruff-cache .venv/bin/ruff check backend tests
 .venv/bin/black --fast --check backend tests scripts
 ```

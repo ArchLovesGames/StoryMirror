@@ -443,6 +443,16 @@ StoryMirror should work without internet after setup is complete.
 
 StoryMirror is designed mainly for local offline use.
 
+To run the full local stack with real CPU inference:
+
+```bash
+ollama serve
+ollama pull qwen2.5:1.5b
+uvicorn backend.main:app --reload
+cd frontend
+npm run dev
+```
+
 For the hackathon demo, build the frontend locally:
 
 ```bash
@@ -476,6 +486,14 @@ OFFLINE_MODE=true
 No cloud credential is required.
 
 No external inference service is used by the current frontend.
+
+The backend `/analyze` endpoint can be verified with:
+
+```bash
+curl -X POST http://localhost:8000/analyze \
+  -H "Content-Type: application/json" \
+  -d '{"story_text":"The rain sounded like old memories returning. She waited and waited."}'
+```
 
 ---
 
