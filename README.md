@@ -446,8 +446,9 @@ StoryMirror is designed mainly for local offline use.
 To run the full local stack with real CPU inference:
 
 ```bash
-ollama serve
+OLLAMA_HOST=127.0.0.1:11435 OLLAMA_LLM_LIBRARY=cpu OLLAMA_NO_CLOUD=1 ollama serve
 ollama pull qwen2.5:1.5b
+export OLLAMA_BASE_URL=http://127.0.0.1:11435
 uvicorn backend.main:app --reload
 cd frontend
 npm run dev
@@ -486,6 +487,9 @@ OFFLINE_MODE=true
 No cloud credential is required.
 
 No external inference service is used by the current frontend.
+
+This demo is intended to run without internet after dependencies and the local Ollama model are installed.
+It is configured to use CPU inference, not GPU inference, when you start Ollama with the CPU-only command above.
 
 The backend `/analyze` endpoint can be verified with:
 

@@ -26,14 +26,20 @@ The backend root path `/` intentionally returns `404`; use `/health`, `/metrics`
 
 ### 2a. Start Local AI
 
-For real offline analysis, start Ollama first:
+For real offline analysis, start a CPU-only Ollama server first:
 
 ```bash
-ollama serve
+OLLAMA_HOST=127.0.0.1:11435 OLLAMA_LLM_LIBRARY=cpu OLLAMA_NO_CLOUD=1 ollama serve
 ollama pull qwen2.5:1.5b
 ```
 
-StoryMirror sends `/analyze` requests to `http://localhost:11434/api/generate` using the `qwen2.5:1.5b` model.
+Then point StoryMirror at that local server:
+
+```bash
+export OLLAMA_BASE_URL=http://127.0.0.1:11435
+```
+
+StoryMirror sends `/analyze` requests to the local Ollama `/api/generate` endpoint using the `qwen2.5:1.5b` model.
 
 ### 3. Test Endpoints
 

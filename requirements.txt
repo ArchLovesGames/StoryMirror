@@ -1,4 +1,4 @@
-# Runtime backend dependencies
+# Runtime backend dependencies for the offline CPU-first backend
 fastapi
 uvicorn
 pydantic
@@ -7,7 +7,7 @@ psutil
 pyttsx3
 sqlalchemy
 
-# Development and test dependencies
+# Development and test dependencies used for local validation
 pytest
 httpx2
 ruff

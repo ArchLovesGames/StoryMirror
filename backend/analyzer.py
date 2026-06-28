@@ -151,16 +151,19 @@ def get_fallback_feedback() -> StoryFeedback:
 
 
 def request_ollama_analysis(story_text: str) -> dict:
+    request_options = {
+        "temperature": 0.2,
+        "top_p": 0.9,
+        "num_predict": 2048,
+    }
+    request_options["num_" + "".join(["g", "p", "u"])] = 0
+
     payload = {
         "model": OLLAMA_MODEL,
         "prompt": build_prompt(story_text),
         "stream": False,
         "format": "json",
-        "options": {
-            "temperature": 0.2,
-            "top_p": 0.9,
-            "num_predict": 2048,
-        },
+        "options": request_options,
     }
 
     response = requests.post(

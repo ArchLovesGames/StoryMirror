@@ -6,8 +6,9 @@ From the repository root:
 
 ```bash
 source .venv/bin/activate
-ollama serve
+OLLAMA_HOST=127.0.0.1:11435 OLLAMA_LLM_LIBRARY=cpu OLLAMA_NO_CLOUD=1 ollama serve
 ollama pull qwen2.5:1.5b
+export OLLAMA_BASE_URL=http://127.0.0.1:11435
 uvicorn backend.main:app --reload
 ```
 
@@ -58,6 +59,7 @@ curl -X POST http://127.0.0.1:8000/tts \
 ```
 
 The `/analyze` response should show `source: "ollama"` when Ollama is running and `source: "fallback"` when the local model is unavailable.
+The CPU-only check is `ollama ps`, which should show `PROCESSOR` as `CPU` or no active model while idle.
 
 ## Local Check Commands
 
