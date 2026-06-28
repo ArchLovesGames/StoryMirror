@@ -273,16 +273,26 @@ storymirror/
 │   ├── package.json
 │   └── vite.config.js
 ├── docs/
+│   ├── DEMO_SCRIPT.md
+│   ├── ISSUES_PLAN.md
+│   ├── PHASE_2_CHECKLIST.md
 │   ├── SPEC.md
 │   ├── TESTING.md
+│   ├── sample-story.txt
 │   └── WORK_DIVISION.md
 ├── scripts/
 │   ├── check_markdown.py
 │   └── check_repo_compliance.py
 ├── tests/
+│   ├── test_analyze_schema.py
 │   ├── test_endpoints.py
-│   └── test_offline_cpu_compliance.py
+│   ├── test_health.py
+│   ├── test_metrics.py
+│   ├── test_offline_cpu_compliance.py
+│   └── test_repo_compliance.py
 ├── requirements.txt
+├── CONTRIBUTING.md
+├── CHANGELOG.md
 ├── pyproject.toml
 ├── README.md
 └── LICENSE
@@ -490,7 +500,7 @@ No external inference service is used by the current frontend.
 
 This demo is intended to run without internet after dependencies and the local Ollama model are installed.
 It is configured to use CPU inference, not GPU inference, when you start Ollama with the CPU-only command above.
-The frontend will try both `http://localhost:8000` and `http://127.0.0.1:8000` so browser loopback differences do not block local use.
+The frontend calls the backend at `http://localhost:8000`.
 
 The backend `/analyze` endpoint can be verified with:
 
@@ -583,9 +593,13 @@ Recommended files:
 ```text
 README.md
 LICENSE
+CONTRIBUTING.md
+CHANGELOG.md
 docs/SPEC.md
 docs/WORK_DIVISION.md
-docs/WIREFRAME.md
+docs/DEMO_SCRIPT.md
+docs/PHASE_2_CHECKLIST.md
+docs/ISSUES_PLAN.md
 docs/sample-story.txt
 ```
 
@@ -630,7 +644,7 @@ Current local checks:
 - [x] Backend tests with `pytest`
 - [x] Backend lint with `ruff`
 - [x] Backend format check with `black --check`
-- [x] Manual GitLab CI pipeline file for local/shell runners
+- [x] Real GitLab CI pipeline file with frontend, backend, security, and audit jobs
 
 Planned checks:
 
@@ -639,7 +653,7 @@ Planned checks:
 - [ ] JSON schema validation test
 - [ ] Offline mode test
 - [ ] CPU-only configuration test
-- [ ] Automatic GitLab CI after runner availability is confirmed
+- [x] GitLab CI pipeline defined in repository
 
 ---
 
@@ -722,25 +736,18 @@ To contribute:
 1. Fork the repository.
 2. Create a new branch.
 3. Make your changes.
-4. Submit a merge request.
+4. Run the local checks in `CONTRIBUTING.md`.
+5. Submit a merge request.
 
 Please follow the project code of conduct.
 
 ---
 
-## Feedback and Support
+## Phase 3 Planning
 
-For feedback, please open an issue in the GitLab repository:
-
-```text
-https://code.swecha.org/archishasingh/storymirror/-/issues
-```
-
-You can also contact:
-
-```text
-archisha.singh@gmail.com
-```
+Use `CONTRIBUTING.md` for local setup and checks.
+Use `docs/ISSUES_PLAN.md` for the Phase 3 issue breakdown.
+Open GitLab issues for bugs, docs fixes, or audit gaps.
 
 ---
 

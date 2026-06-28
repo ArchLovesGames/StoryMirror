@@ -24,3 +24,9 @@ storymirror = "storymirror_cli:main"
 
 [tool.setuptools]
 py-modules = ["storymirror_cli"]
+
+[tool.black]
+target-version = ["py38"]
+
+[tool.ruff]
+cache-dir = "/tmp/storymirror-ruff-cache"

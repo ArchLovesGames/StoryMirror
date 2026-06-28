@@ -1,40 +1,44 @@
-const API_BASE_URLS = ['http://localhost:8000', 'http://127.0.0.1:8000']
+const API_BASE_URL = 'http://localhost:8000'
 
 async function requestJson(path, options = {}) {
   const { headers, ...requestOptions } = options
 
-  let lastError = null
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    ...requestOptions,
+    headers: {
+      'Content-Type': 'application/json',
+      ...headers,
+    },
+  })
 
-  for (const baseUrl of API_BASE_URLS) {
-    try {
-      const response = await fetch(`${baseUrl}${path}`, {
-        ...requestOptions,
-        headers: {
-          'Content-Type': 'application/json',
-          ...headers,
-        },
-      })
-
-      if (!response.ok) {
-        throw new Error(`Backend request failed with status ${response.status}`)
-      }
-
-      return response.json()
-    } catch (error) {
-      lastError = error
-    }
+  if (!response.ok) {
+    throw new Error(`Backend request failed with status ${response.status}`)
   }
 
-  throw lastError || new Error('Backend request failed')
+  return response.json()
 }
 
 export async function analyzeStory(storyText) {
-  const data = await requestJson('/analyze', {
+  console.log('Calling backend /analyze')
+
+  const response = await fetch(`${API_BASE_URL}/analyze`, {
     method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
     body: JSON.stringify({ story_text: storyText }),
   })
 
-  return data.feedback || data.analysis || data
+  console.log('backend response status', response.status)
+
+  if (!response.ok) {
+    throw new Error(`Backend /analyze failed with status ${response.status}`)
+  }
+
+  const data = await response.json()
+  console.log('backend response JSON', data)
+
+  return data
 }
 
 export async function generateNarration(storyText) {

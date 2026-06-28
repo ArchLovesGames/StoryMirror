@@ -1,9 +1,21 @@
+node_modules/
+frontend/node_modules/
+frontend/dist/
+.venv/
+venv/
 __pycache__/
 *.py[cod]
+*.pyc
+.env
+*.db
+data/*.db
+data/audio/
+.DS_Store
+*.log
+.cache/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
-.venv/
 *.egg-info/
 
 data/*

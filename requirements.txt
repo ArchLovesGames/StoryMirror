@@ -9,7 +9,8 @@ sqlalchemy
 
 # Development and test dependencies used for local validation
 pytest
-httpx2
+httpx
 ruff
 black
 bandit
+pip-audit

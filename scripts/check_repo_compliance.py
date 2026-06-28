@@ -43,16 +43,25 @@ TEXT_EXTENSIONS = {
 }
 
 CLOUD_PATTERNS = [
-    (re.compile(r"\bOPENAI_API_KEY\b", re.IGNORECASE), "OpenAI API key reference"),
+    (
+        re.compile(r"\bOPENAI_API_KEY\b", re.IGNORECASE),
+        "OpenAI API key reference",
+    ),
     (re.compile(r"\bapi\.openai\.com\b", re.IGNORECASE), "OpenAI API endpoint"),
     (re.compile(r"\bopenai\b", re.IGNORECASE), "OpenAI SDK/API reference"),
-    (re.compile(r"\bGEMINI_API_KEY\b", re.IGNORECASE), "Gemini API key reference"),
+    (
+        re.compile(r"\bGEMINI_API_KEY\b", re.IGNORECASE),
+        "Gemini API key reference",
+    ),
     (
         re.compile(r"\bgenerativelanguage\.googleapis\.com\b", re.IGNORECASE),
         "Gemini API endpoint",
     ),
     (re.compile(r"\bgoogle-generativeai\b", re.IGNORECASE), "Gemini SDK reference"),
-    (re.compile(r"\bANTHROPIC_API_KEY\b", re.IGNORECASE), "Claude API key reference"),
+    (
+        re.compile(r"\bANTHROPIC_API_KEY\b", re.IGNORECASE),
+        "Claude API key reference",
+    ),
     (re.compile(r"\banthropic\b", re.IGNORECASE), "Claude SDK/API reference"),
     (re.compile(r"\bapi\.anthropic\.com\b", re.IGNORECASE), "Claude API endpoint"),
     (re.compile(r"\bANOTHER_API_KEY\b", re.IGNORECASE), "placeholder API key"),
@@ -114,7 +123,8 @@ def scan_patterns(root: Path, patterns, description: str) -> list[str]:
         for pattern, label in patterns:
             for match in pattern.finditer(text):
                 findings.append(
-                    f"{rel_path}:{line_number(text, match.start())}: {description}: {label}"
+                    f"{rel_path}:{line_number(text, match.start())}: "
+                    f"{description}: {label}"
                 )
     return findings
 
@@ -124,7 +134,16 @@ def check_required_files(root: Path) -> list[str]:
     required = [
         root / "README.md",
         root / "LICENSE",
+        root / "CONTRIBUTING.md",
+        root / "CHANGELOG.md",
+        root / ".gitlab-ci.yml",
+        root / "requirements.txt",
         root / "docs" / "WORK_DIVISION.md",
+        root / "docs" / "DEMO_SCRIPT.md",
+        root / "docs" / "PHASE_2_CHECKLIST.md",
+        root / "docs" / "ISSUES_PLAN.md",
+        root / "docs" / "sample-story.txt",
+        root / "frontend" / "package.json",
     ]
 
     for path in required:
@@ -159,6 +178,9 @@ def check_readme_positioning(root: Path) -> list[str]:
         "cpu-first": "README must mention CPU-first",
         "offline-first": "README must mention offline-first",
         "local": "README must mention local execution/inference",
+        "ollama": "README must mention Ollama",
+        "qwen2.5:1.5b": "README must mention qwen2.5:1.5b",
+        "agpl-3.0": "README must mention AGPL-3.0",
     }
     return [message for term, message in required_terms.items() if term not in text]
 
@@ -170,6 +192,35 @@ def check_committed_env_files(root: Path) -> list[str]:
             failures.append(
                 f"Committed .env file is not allowed: {path.relative_to(root)}"
             )
+    return failures
+
+
+def check_ci_pipeline(root: Path) -> list[str]:
+    ci_path = root / ".gitlab-ci.yml"
+    if not ci_path.is_file():
+        return [".gitlab-ci.yml is missing"]
+
+    text = read_text(ci_path).lower()
+    required_terms = [
+        "check_repo_compliance.py",
+        "check_markdown.py",
+        "npm ci",
+        "npm run lint",
+        "npm run build",
+        "ruff check",
+        "black --fast --check",
+        "pytest",
+        "bandit",
+    ]
+    failures = [
+        f".gitlab-ci.yml is missing required command or job content: {term}"
+        for term in required_terms
+        if term not in text
+    ]
+    if "when: manual" in text:
+        failures.append(".gitlab-ci.yml must not define manual-only validation jobs")
+    if 'echo "pass"' in text or "echo 'pass'" in text or "exit 0" in text:
+        failures.append(".gitlab-ci.yml must not use echo/pass stub commands")
     return failures
 
 
@@ -189,6 +240,7 @@ def main() -> int:
     failures.extend(check_license(root))
     failures.extend(check_readme_positioning(root))
     failures.extend(check_committed_env_files(root))
+    failures.extend(check_ci_pipeline(root))
     failures.extend(
         scan_patterns(root, CLOUD_PATTERNS, "cloud API usage is disallowed")
     )

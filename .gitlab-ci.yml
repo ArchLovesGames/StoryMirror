@@ -2,66 +2,127 @@ stages:
   - validate
   - frontend
   - backend
+  - security
+  - audit
 
-.manual_job:
-  when: manual
-  allow_failure: true
-
-repo_markdown:
-  extends: .manual_job
-  stage: validate
-  script:
-    - python3 scripts/check_markdown.py
+default:
+  interruptible: true
 
 repo_compliance:
-  extends: .manual_job
   stage: validate
+  image: python:3.14-slim
   script:
     - python3 scripts/check_repo_compliance.py
 
+markdown_audit:
+  stage: validate
+  image: python:3.14-slim
+  script:
+    - python3 scripts/check_markdown.py
+
 frontend_install:
-  extends: .manual_job
   stage: frontend
+  image: node:22-bookworm
   script:
     - cd frontend
     - npm ci
 
 frontend_lint:
-  extends: .manual_job
   stage: frontend
+  image: node:22-bookworm
   script:
     - cd frontend
     - npm ci
     - npm run lint
 
 frontend_build:
-  extends: .manual_job
   stage: frontend
+  image: node:22-bookworm
   script:
     - cd frontend
     - npm ci
     - npm run build
 
-backend_tests:
-  extends: .manual_job
-  stage: backend
+frontend_dependency_audit:
+  stage: frontend
+  image: node:22-bookworm
   script:
-    - python3 -m venv .venv
-    - .venv/bin/pip install -r requirements.txt
-    - STORYMIRROR_DATA_DIR=/tmp/storymirror-ci-data .venv/bin/python -m pytest -o cache_dir=/tmp/storymirror-pytest-cache
+    - cd frontend
+    - npm ci
+    - npm audit --audit-level=high
 
-backend_lint:
-  extends: .manual_job
+backend_install:
   stage: backend
+  image: python:3.14-slim
   script:
     - python3 -m venv .venv
     - .venv/bin/pip install -r requirements.txt
-    - RUFF_CACHE_DIR=/tmp/storymirror-ruff-cache .venv/bin/ruff check backend tests
 
 backend_format:
-  extends: .manual_job
   stage: backend
+  image: python:3.14-slim
   script:
     - python3 -m venv .venv
     - .venv/bin/pip install -r requirements.txt
     - .venv/bin/black --fast --check backend tests scripts
+
+backend_lint:
+  stage: backend
+  image: python:3.14-slim
+  script:
+    - python3 -m venv .venv
+    - .venv/bin/pip install -r requirements.txt
+    - .venv/bin/ruff check backend tests scripts
+
+backend_tests:
+  stage: backend
+  image: python:3.14-slim
+  script:
+    - python3 -m venv .venv
+    - .venv/bin/pip install -r requirements.txt
+    - STORYMIRROR_DATA_DIR=/tmp/storymirror-ci-data .venv/bin/python -m pytest tests -o cache_dir=/tmp/storymirror-pytest-cache
+
+backend_schema_test:
+  stage: backend
+  image: python:3.14-slim
+  script:
+    - python3 -m venv .venv
+    - .venv/bin/pip install -r requirements.txt
+    - STORYMIRROR_DATA_DIR=/tmp/storymirror-ci-data .venv/bin/python -m pytest tests/test_analyze_schema.py -o cache_dir=/tmp/storymirror-pytest-cache
+
+backend_security:
+  stage: security
+  image: python:3.14-slim
+  script:
+    - python3 -m venv .venv
+    - .venv/bin/pip install -r requirements.txt
+    - .venv/bin/bandit -r backend
+
+backend_dependency_audit:
+  stage: security
+  image: python:3.14-slim
+  script:
+    - python3 -m venv .venv
+    - .venv/bin/pip install -r requirements.txt
+    - .venv/bin/pip-audit --cache-dir /tmp/storymirror-pip-audit-cache -r requirements.txt
+
+documentation_audit:
+  stage: audit
+  image: python:3.14-slim
+  script:
+    - python3 scripts/check_markdown.py
+    - python3 scripts/check_repo_compliance.py
+
+license_audit:
+  stage: audit
+  image: python:3.14-slim
+  script:
+    - python3 - <<'PY'
+from pathlib import Path
+
+license_text = Path("LICENSE").read_text(encoding="utf-8").lower()
+readme_text = Path("README.md").read_text(encoding="utf-8").lower()
+assert "agpl" in license_text
+assert "agpl-3.0" in readme_text
+print("License audit passed.")
+PY

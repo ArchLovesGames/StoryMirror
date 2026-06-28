@@ -1,5 +1,7 @@
 import time
-import subprocess
+import shutil
+import subprocess  # nosec B404
+
 from .config import AUDIO_DIR
 from .schemas import TTSResponse
 
@@ -14,6 +16,7 @@ FALLBACK_VOICES = {
 
 
 def generate_tts(story_text: str, language: str = "en") -> TTSResponse:
+    # Local TTS binaries are invoked with shell=False and fixed argv lists.
     start_time = time.time()
 
     timestamp = int(time.time())
@@ -43,10 +46,18 @@ def generate_tts(story_text: str, language: str = "en") -> TTSResponse:
         print(f"pyttsx3 failed: {e}, falling back to local system TTS...")
 
         fallback_voice = FALLBACK_VOICES.get(language.lower(), "Samantha")
+        say_binary = shutil.which("say")
+        if not say_binary:
+            return TTSResponse(
+                audio_file=None,
+                duration_seconds=0,
+                tts_engine="unavailable",
+                status="error: local macOS say command is unavailable",
+            )
 
         try:
-            subprocess.run(
-                ["say", "-v", fallback_voice, "-o", str(audio_path), story_text],
+            subprocess.run(  # nosec B603
+                [say_binary, "-v", fallback_voice, "-o", str(audio_path), story_text],
                 check=True,
                 capture_output=True,
                 text=True,
@@ -71,10 +82,14 @@ def generate_tts(story_text: str, language: str = "en") -> TTSResponse:
 
 
 def get_audio_duration(audio_path: str) -> float:
+    ffprobe_binary = shutil.which("ffprobe")
+    if not ffprobe_binary:
+        return 0.0
+
     try:
-        result = subprocess.run(
+        result = subprocess.run(  # nosec B603
             [
-                "ffprobe",
+                ffprobe_binary,
                 "-v",
                 "error",
                 "-show_entries",
