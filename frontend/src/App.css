@@ -147,11 +147,28 @@ button:hover {
   background: var(--accent-soft);
 }
 
+.mode-badge {
+  margin: 18px 0 0;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.mode-badge.backend {
+  color: #1d4f42;
+  background: #e5f5ef;
+}
+
+.mode-badge.mock {
+  color: #6d4b17;
+  background: #fff4d8;
+}
+
 .feedback-results {
   display: flex;
   flex-direction: column;
   gap: 18px;
-  margin-top: 18px;
 }
 
 .feedback-section {
