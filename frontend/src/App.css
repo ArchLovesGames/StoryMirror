@@ -193,9 +193,21 @@ button:hover {
   color: var(--text-strong);
 }
 
-.feedback-section span,
-.feedback-section small {
+.feedback-section span {
   color: var(--muted);
+}
+
+.confidence-scale {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.confidence-scale strong {
+  color: var(--accent);
+  font-size: 0.9rem;
 }
 
 .feedback-meta {

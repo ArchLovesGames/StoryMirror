@@ -9,8 +9,43 @@ const metrics = [
   { label: 'Memory usage', value: 'Not run yet' },
 ]
 
-function formatConfidence(value) {
-  return `${Math.round(value * 100)}% confidence`
+function getConfidenceScale(value) {
+  if (value >= 0.85) {
+    return {
+      label: 'Very high confidence',
+      accuracy: 'The AI thinks this feedback is highly likely to be accurate.',
+    }
+  }
+
+  if (value >= 0.7) {
+    return {
+      label: 'High confidence',
+      accuracy: 'The AI thinks this feedback is likely to be accurate.',
+    }
+  }
+
+  if (value >= 0.5) {
+    return {
+      label: 'Moderate confidence',
+      accuracy: 'The AI thinks this feedback is plausible but should be reviewed.',
+    }
+  }
+
+  return {
+    label: 'Low confidence',
+    accuracy: 'The AI is unsure and this feedback needs careful review.',
+  }
+}
+
+function ConfidenceScale({ value }) {
+  const confidence = getConfidenceScale(value)
+
+  return (
+    <small className="confidence-scale">
+      <strong>{confidence.label}</strong>
+      <span>{confidence.accuracy}</span>
+    </small>
+  )
 }
 
 function FeedbackList({ title, items, renderItem }) {
@@ -49,7 +84,9 @@ function ReaderFeedback({ feedback }) {
         </div>
         <div>
           <dt>Overall Confidence</dt>
-          <dd>{formatConfidence(feedback.confidence_overall)}</dd>
+          <dd>
+            <ConfidenceScale value={feedback.confidence_overall} />
+          </dd>
         </div>
       </dl>
 
@@ -60,7 +97,7 @@ function ReaderFeedback({ feedback }) {
           <>
             <strong>{item.text}</strong>
             <span>{item.reason}</span>
-            <small>{formatConfidence(item.confidence)}</small>
+            <ConfidenceScale value={item.confidence} />
           </>
         )}
       />
@@ -72,7 +109,7 @@ function ReaderFeedback({ feedback }) {
           <>
             <strong>Paragraph {item.paragraph}</strong>
             <span>{item.reason}</span>
-            <small>{formatConfidence(item.confidence)}</small>
+            <ConfidenceScale value={item.confidence} />
           </>
         )}
       />
@@ -86,7 +123,7 @@ function ReaderFeedback({ feedback }) {
               Paragraph {item.paragraph}: {item.emotion}
             </strong>
             <span>{item.reason}</span>
-            <small>{formatConfidence(item.confidence)}</small>
+            <ConfidenceScale value={item.confidence} />
           </>
         )}
       />
@@ -98,7 +135,7 @@ function ReaderFeedback({ feedback }) {
           <>
             <strong>{item.text}</strong>
             <span>{item.reason}</span>
-            <small>{formatConfidence(item.confidence)}</small>
+            <ConfidenceScale value={item.confidence} />
           </>
         )}
       />
@@ -110,7 +147,7 @@ function ReaderFeedback({ feedback }) {
           <>
             <strong>{item.text}</strong>
             <span>{item.reason}</span>
-            <small>{formatConfidence(item.confidence)}</small>
+            <ConfidenceScale value={item.confidence} />
           </>
         )}
       />
