@@ -68,8 +68,8 @@ StoryMirror fits the CPU-first hackathon because it converts unstructured input 
 
 The hackathon asks teams to:
 
-> Turn unstructured input into clean structured data.  
-> Run inference on CPU.  
+> Turn unstructured input into clean structured data.
+> Run inference on CPU.
 > Make it work offline.
 
 StoryMirror does this by converting unstructured story text into structured reader-feedback JSON.
@@ -100,7 +100,7 @@ The app produces structured reader feedback, including:
 
 StoryMirror is designed to run inference on CPU only.
 
-No GPU, CUDA, or cloud inference is required.
+No GPU or cloud inference is required.
 
 ### Declared Model and Runtime
 
@@ -109,7 +109,7 @@ No GPU, CUDA, or cloud inference is required.
 - Text-to-speech: Offline TTS using `pyttsx3` / `eSpeak`
 - Storage: SQLite
 - Backend: Python + FastAPI
-- Frontend: React + Vite + Tailwind CSS
+- Frontend: React + Vite + plain CSS
 
 The model is intentionally small so that it can run on normal laptops in CPU-only environments.
 
@@ -225,7 +225,7 @@ Example:
 
 - React
 - Vite
-- Tailwind CSS
+- Plain CSS
 
 ### Backend
 
@@ -425,7 +425,7 @@ DATABASE_URL=./data/storymirror.db
 OFFLINE_MODE=true
 ```
 
-No `API_KEY` is required.
+No cloud credential is required.
 
 No external inference API is used.
 
@@ -658,6 +658,3 @@ archisha.singh@gmail.com
 This project is licensed under the GNU Affero General Public License v3.0.
 
 License: `AGPL-3.0`
-
-
-

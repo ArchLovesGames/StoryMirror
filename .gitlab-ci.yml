@@ -1,0 +1,166 @@
+stages:
+  - validate
+  - frontend
+  - backend
+  - security
+  - audit
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  npm_config_cache: "$CI_PROJECT_DIR/.cache/npm"
+
+cache:
+  key: "$CI_COMMIT_REF_SLUG"
+  paths:
+    - .cache/pip/
+    - .cache/npm/
+
+repo_required_files:
+  stage: validate
+  image: alpine:3.20
+  script:
+    - test -f README.md
+    - test -f LICENSE
+    - test -f .gitlab-ci.yml
+
+license_agpl:
+  stage: validate
+  image: alpine:3.20
+  script:
+    - grep -Eiq "GNU Affero General Public License|AGPL" LICENSE
+
+docs_required:
+  stage: validate
+  image: alpine:3.20
+  script:
+    - test -f docs/WORK_DIVISION.md
+    - test -f docs/SPEC.md
+
+readme_key_placeholder_scan:
+  stage: validate
+  image: alpine:3.20
+  script:
+    - '! grep -En "API[_]KEY|ANOTHER[_]API[_]KEY|O[P]ENAI[_]API[_]KEY|G[E]MINI[_]API[_]KEY|ANTH[R]OPIC[_]API[_]KEY" README.md'
+
+no_committed_env:
+  stage: validate
+  image: alpine:3.20
+  script:
+    - test -z "$(find . -path './.git' -prune -o -name '.env' -print)"
+
+markdown_check:
+  stage: validate
+  image: python:3.12-slim
+  script:
+    - python scripts/check_markdown.py
+
+frontend_install:
+  stage: frontend
+  image: node:22-alpine
+  script:
+    - cd frontend
+    - npm ci
+
+frontend_lint:
+  stage: frontend
+  image: node:22-alpine
+  script:
+    - cd frontend
+    - npm ci
+    - npm run lint
+
+frontend_build:
+  stage: frontend
+  image: node:22-alpine
+  script:
+    - cd frontend
+    - npm ci
+    - npm run build
+
+frontend_audit:
+  stage: audit
+  image: node:22-alpine
+  allow_failure: true
+  script:
+    - cd frontend
+    - npm ci
+    - npm audit --audit-level=moderate
+
+backend_ruff:
+  stage: backend
+  image: python:3.12-slim
+  rules:
+    - exists:
+        - backend/**/*
+  script:
+    - python -m pip install --upgrade pip
+    - if [ -f backend/requirements.txt ]; then python -m pip install -r backend/requirements.txt; fi
+    - python -m pip install ruff
+    - ruff check backend
+
+backend_black:
+  stage: backend
+  image: python:3.12-slim
+  rules:
+    - exists:
+        - backend/**/*
+  script:
+    - python -m pip install --upgrade pip
+    - python -m pip install black
+    - black --check backend
+
+backend_pytest:
+  stage: backend
+  image: python:3.12-slim
+  rules:
+    - exists:
+        - backend/**/*
+  script:
+    - python -m pip install --upgrade pip
+    - if [ -f backend/requirements.txt ]; then python -m pip install -r backend/requirements.txt; fi
+    - python -m pip install pytest
+    - pytest backend
+
+backend_bandit:
+  stage: security
+  image: python:3.12-slim
+  rules:
+    - exists:
+        - backend/**/*
+  script:
+    - python -m pip install --upgrade pip
+    - python -m pip install bandit
+    - bandit -r backend
+
+backend_pip_audit:
+  stage: security
+  image: python:3.12-slim
+  rules:
+    - exists:
+        - backend/requirements.txt
+  script:
+    - python -m pip install --upgrade pip
+    - python -m pip install pip-audit
+    - pip-audit -r backend/requirements.txt
+
+# Mypy is enabled when backend typing configuration exists; the current repo has
+# no backend package yet, so this avoids a no-op job while keeping the check ready.
+backend_mypy:
+  stage: backend
+  image: python:3.12-slim
+  rules:
+    - exists:
+        - backend/pyproject.toml
+        - backend/mypy.ini
+        - backend/setup.cfg
+  script:
+    - python -m pip install --upgrade pip
+    - if [ -f backend/requirements.txt ]; then python -m pip install -r backend/requirements.txt; fi
+    - python -m pip install mypy
+    - mypy backend
+
+offline_cpu_compliance:
+  stage: audit
+  image: python:3.12-slim
+  script:
+    - python scripts/check_repo_compliance.py
