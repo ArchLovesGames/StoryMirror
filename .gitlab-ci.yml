@@ -1,0 +1,67 @@
+stages:
+  - validate
+  - frontend
+  - backend
+
+.manual_job:
+  when: manual
+  allow_failure: true
+
+repo_markdown:
+  extends: .manual_job
+  stage: validate
+  script:
+    - python3 scripts/check_markdown.py
+
+repo_compliance:
+  extends: .manual_job
+  stage: validate
+  script:
+    - python3 scripts/check_repo_compliance.py
+
+frontend_install:
+  extends: .manual_job
+  stage: frontend
+  script:
+    - cd frontend
+    - npm ci
+
+frontend_lint:
+  extends: .manual_job
+  stage: frontend
+  script:
+    - cd frontend
+    - npm ci
+    - npm run lint
+
+frontend_build:
+  extends: .manual_job
+  stage: frontend
+  script:
+    - cd frontend
+    - npm ci
+    - npm run build
+
+backend_tests:
+  extends: .manual_job
+  stage: backend
+  script:
+    - python3 -m venv .venv
+    - .venv/bin/pip install -r requirements.txt
+    - STORYMIRROR_DATA_DIR=/tmp/storymirror-ci-data .venv/bin/python -m pytest -o cache_dir=/tmp/storymirror-pytest-cache
+
+backend_lint:
+  extends: .manual_job
+  stage: backend
+  script:
+    - python3 -m venv .venv
+    - .venv/bin/pip install -r requirements.txt
+    - RUFF_CACHE_DIR=/tmp/storymirror-ruff-cache .venv/bin/ruff check backend tests
+
+backend_format:
+  extends: .manual_job
+  stage: backend
+  script:
+    - python3 -m venv .venv
+    - .venv/bin/pip install -r requirements.txt
+    - .venv/bin/black --fast --check backend tests scripts

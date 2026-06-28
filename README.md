@@ -274,6 +274,7 @@ storymirror/
 │   └── vite.config.js
 ├── docs/
 │   ├── SPEC.md
+│   ├── TESTING.md
 │   └── WORK_DIVISION.md
 ├── scripts/
 │   ├── check_markdown.py
@@ -342,6 +343,8 @@ python3 scripts/check_markdown.py
 python3 scripts/check_repo_compliance.py
 ```
 
+See `docs/TESTING.md` for the complete browser, curl, and Wi-Fi-off test flow.
+
 ---
 
 ## Run Locally
@@ -364,6 +367,14 @@ Open the app in your browser:
 ```text
 http://localhost:5173
 ```
+
+Backend API docs are available at:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+The backend root URL `http://127.0.0.1:8000/` is expected to return `404`; use `/health`, `/metrics`, or `/docs` instead.
 
 ---
 
@@ -593,18 +604,19 @@ Current local checks:
 - [x] Frontend production build with `npm run build`
 - [x] Markdown check with `python3 scripts/check_markdown.py`
 - [x] Offline/CPU repository compliance check with `python3 scripts/check_repo_compliance.py`
+- [x] Backend tests with `pytest`
+- [x] Backend lint with `ruff`
+- [x] Backend format check with `black --check`
+- [x] Manual GitLab CI pipeline file for local/shell runners
 
 Planned checks:
 
-- [ ] Backend formatting check
-- [ ] Backend lint check
-- [ ] Backend unit tests
 - [ ] Backend security scan
 - [ ] Backend dependency check
 - [ ] JSON schema validation test
 - [ ] Offline mode test
 - [ ] CPU-only configuration test
-- [ ] CI pipeline after GitLab runner availability is confirmed
+- [ ] Automatic GitLab CI after runner availability is confirmed
 
 ---
 

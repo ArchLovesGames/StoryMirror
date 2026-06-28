@@ -1,16 +1,42 @@
-# React + Vite
+# StoryMirror Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + Vite frontend for the StoryMirror offline-first reader companion.
 
-Currently, two official plugins are available:
+## Run
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install
+npm run dev
+```
 
-## React Compiler
+Open:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```text
+http://localhost:5173
+```
 
-## Expanding the ESLint configuration
+The frontend calls the local backend at:
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- `POST http://localhost:8000/analyze`
+- `POST http://localhost:8000/tts`
+- `GET http://localhost:8000/metrics`
+
+## Behavior
+
+- Paste story text into the controlled textarea.
+- Upload `.txt` files directly in the browser.
+- Preserve line breaks and paragraphs in Story Preview.
+- Analyze with backend feedback when available.
+- Fall back to mock feedback when the backend is unavailable.
+- Show `Local AI mode` or `Mock mode` badges.
+- Request narration through backend `/tts`.
+- Show backend metrics or mock fallback metrics.
+
+## Checks
+
+```bash
+npm run lint
+npm run build
+```
+
+No Tailwind is used; styling is plain CSS.

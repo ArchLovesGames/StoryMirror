@@ -20,6 +20,10 @@ uvicorn backend.main:app --reload
 
 Backend runs on: http://localhost:8000
 
+API docs: http://localhost:8000/docs
+
+The backend root path `/` intentionally returns `404`; use `/health`, `/metrics`, `/docs`, or the API endpoints below.
+
 ### 3. Test Endpoints
 
 ```bash
@@ -33,6 +37,11 @@ curl -X POST http://localhost:8000/analyze \
 
 # Get metrics
 curl http://localhost:8000/metrics
+
+# Generate local narration
+curl -X POST http://localhost:8000/tts \
+  -H "Content-Type: application/json" \
+  -d '{"story_text":"Your story text here"}'
 ```
 
 ## Endpoints
@@ -41,7 +50,7 @@ curl http://localhost:8000/metrics
 |--------|------|-------------|
 | GET | /health | Health check |
 | POST | /analyze | Analyze story text |
-| POST /tts | Generate text-to-speech |
+| POST | /tts | Generate text-to-speech |
 | GET | /metrics | Get system metrics |
 
 ## Features
@@ -49,13 +58,23 @@ curl http://localhost:8000/metrics
 - Offline-first design
 - CPU-only inference
 - SQLite storage
-- Local TTS via macOS `say` command
+- Local TTS via `pyttsx3` with local system TTS fallback
 - CORS enabled for frontend
+
+## Runtime Data
+
+By default, runtime data is written under `data/`, which is ignored by Git.
+
+For tests or temporary runs, override it:
+
+```bash
+STORYMIRROR_DATA_DIR=/tmp/storymirror-test-data uvicorn backend.main:app --reload
+```
 
 ## Testing
 
 ```bash
-pytest tests/ -v
+STORYMIRROR_DATA_DIR=/tmp/storymirror-test-data python -m pytest -o cache_dir=/tmp/storymirror-pytest-cache
 ```
 
 ## Code Quality

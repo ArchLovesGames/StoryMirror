@@ -1,3 +1,4 @@
+# Runtime backend dependencies
 fastapi
 uvicorn
 pydantic
@@ -5,6 +6,8 @@ requests
 psutil
 pyttsx3
 sqlalchemy
+
+# Development and test dependencies
 pytest
 httpx2
 ruff
