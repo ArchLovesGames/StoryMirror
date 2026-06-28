@@ -1,14 +1,58 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import './App.css'
-import { analyzeStory } from './api'
+import { analyzeStory, generateNarration, getMetrics } from './api'
 import { mockFeedback } from './mockFeedback'
 
-const metrics = [
-  { label: 'Offline Mode', value: 'Ready' },
-  { label: 'CPU-only inference', value: 'Ready' },
-  { label: 'Last inference time', value: 'Not run yet' },
-  { label: 'Memory usage', value: 'Not run yet' },
-]
+const fallbackMetrics = {
+  offline_mode: true,
+  cpu_only: true,
+  last_inference_time_seconds: null,
+  last_tts_time_seconds: null,
+  cpu_usage_percent: null,
+  memory_usage_mb: null,
+  source: 'mock',
+}
+
+function formatMetricValue(value, unit, emptyText = 'Not run yet') {
+  if (value === null || value === undefined) {
+    return emptyText
+  }
+
+  if (typeof value === 'number') {
+    return `${Number(value.toFixed(2))}${unit}`
+  }
+
+  return `${value}${unit}`
+}
+
+function buildMetricCards(metrics) {
+  return [
+    {
+      label: 'Offline Mode',
+      value: metrics.offline_mode ? 'Ready' : 'Unavailable',
+    },
+    {
+      label: 'CPU-only inference',
+      value: metrics.cpu_only ? 'Ready' : 'Unavailable',
+    },
+    {
+      label: 'Last inference time',
+      value: formatMetricValue(metrics.last_inference_time_seconds, 's'),
+    },
+    {
+      label: 'Memory usage',
+      value: formatMetricValue(metrics.memory_usage_mb, ' MB'),
+    },
+    {
+      label: 'CPU usage',
+      value: formatMetricValue(metrics.cpu_usage_percent, '%', 'Not available'),
+    },
+    {
+      label: 'Last TTS time',
+      value: formatMetricValue(metrics.last_tts_time_seconds, 's'),
+    },
+  ]
+}
 
 function getConfidenceScale(value) {
   if (value >= 0.85) {
@@ -200,10 +244,46 @@ function ReaderFeedback({ feedback, feedbackMode }) {
 function App() {
   const [storyText, setStoryText] = useState('')
   const [uploadError, setUploadError] = useState('')
+  const [narrationStatus, setNarrationStatus] = useState(
+    'Click Read Story to request local narration.',
+  )
   const [readerFeedback, setReaderFeedback] = useState(
     'Run analysis to see reader feedback.',
   )
   const [feedbackMode, setFeedbackMode] = useState('')
+  const [runtimeMetrics, setRuntimeMetrics] = useState(fallbackMetrics)
+
+  const refreshMetrics = async () => {
+    try {
+      const backendMetrics = await getMetrics()
+      setRuntimeMetrics({ ...backendMetrics, source: 'backend' })
+    } catch {
+      setRuntimeMetrics(fallbackMetrics)
+    }
+  }
+
+  useEffect(() => {
+    let isMounted = true
+
+    async function loadInitialMetrics() {
+      try {
+        const backendMetrics = await getMetrics()
+        if (isMounted) {
+          setRuntimeMetrics({ ...backendMetrics, source: 'backend' })
+        }
+      } catch {
+        if (isMounted) {
+          setRuntimeMetrics(fallbackMetrics)
+        }
+      }
+    }
+
+    loadInitialMetrics()
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
 
   const handleFileUpload = async (event) => {
     const file = event.target.files?.[0]
@@ -232,9 +312,30 @@ function App() {
     }
   }
 
-  const handleReadStory = () => {
-    setFeedbackMode('')
-    setReaderFeedback('Story loaded for offline reading.')
+  const handleReadStory = async () => {
+    if (!storyText.trim()) {
+      setNarrationStatus('Please paste or upload a story before narration.')
+      return
+    }
+
+    setNarrationStatus('Requesting local narration from backend...')
+
+    try {
+      const narration = await generateNarration(storyText)
+      const audioMessage = narration.audio_file
+        ? ` Audio file: ${narration.audio_file}`
+        : ''
+      setNarrationStatus(
+        `Narration ${narration.status || 'completed'} with ${
+          narration.tts_engine || 'local TTS'
+        }.${audioMessage}`,
+      )
+      refreshMetrics()
+    } catch {
+      setNarrationStatus(
+        'Backend narration is unavailable. Placeholder read mode is active.',
+      )
+    }
   }
 
   const handleAnalyzeStory = async () => {
@@ -251,6 +352,7 @@ function App() {
       const backendFeedback = await analyzeStory(storyText)
       setFeedbackMode('backend')
       setReaderFeedback(backendFeedback)
+      refreshMetrics()
     } catch {
       window.setTimeout(() => {
         setFeedbackMode('mock')
@@ -318,6 +420,7 @@ function App() {
             </button>
           </div>
         </div>
+        <p className="narration-status">{narrationStatus}</p>
       </section>
 
       <section className="content-grid">
@@ -342,9 +445,14 @@ function App() {
       <section className="panel" aria-labelledby="metrics-title">
         <div className="section-heading">
           <h2 id="metrics-title">Metrics</h2>
+          <p>
+            {runtimeMetrics.source === 'backend'
+              ? 'Live backend metrics'
+              : 'Mock metrics shown until backend metrics are available'}
+          </p>
         </div>
         <div className="metrics-grid">
-          {metrics.map((metric) => (
+          {buildMetricCards(runtimeMetrics).map((metric) => (
             <div className="metric-card" key={metric.label}>
               <span>{metric.label}</span>
               <strong>{metric.value}</strong>

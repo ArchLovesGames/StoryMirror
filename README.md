@@ -4,7 +4,7 @@ StoryMirror is an offline-first, CPU-first AI reader companion that helps writer
 
 Instead of only checking grammar, StoryMirror reads a story like a real audience member would. It helps writers hear their story aloud, identify weak spots, and receive structured reader-style feedback on flow, emotion, pacing, clarity, repetition, confusing parts, strong moments, and suggested fixes.
 
-The current MVP turns pasted or uploaded story text into structured mock reader feedback in the browser. Backend inference, local TTS, SQLite storage, and model integration are planned next.
+The current MVP turns pasted or uploaded story text into structured reader feedback through a local FastAPI backend, with browser-side mock feedback fallback when the backend is unavailable.
 
 ---
 
@@ -35,7 +35,7 @@ The goal of StoryMirror is to help writers see their story from the outside.
 
 Many writers know what they want to say, but they may not know how a new reader will understand the story. StoryMirror solves this by acting like a reader and giving simple, structured feedback.
 
-Writers can paste or upload a story and receive mock feedback that explains where the story feels slow, emotional, confusing, repetitive, or strong.
+Writers can paste or upload a story, request local narration, and receive feedback that explains where the story feels slow, emotional, confusing, repetitive, or strong.
 
 ---
 
@@ -72,7 +72,7 @@ The hackathon asks teams to:
 > Run inference on CPU.
 > Make it work offline.
 
-StoryMirror does this by converting unstructured story text into structured reader-feedback data. The current frontend uses mock data first so the UI flow is testable before backend inference is connected.
+StoryMirror does this by converting unstructured story text into structured reader-feedback data. The frontend calls the local backend first and falls back to mock data if the backend is not running.
 
 ### Input
 
@@ -100,44 +100,41 @@ The app produces structured reader feedback, including:
 
 StoryMirror is designed for CPU-only local inference.
 
-No GPU or cloud inference is required for the intended core app. The current frontend does not call any backend or cloud model.
+No GPU or cloud inference is required for the intended core app. The frontend talks to the local backend at `http://localhost:8000`.
 
-### Planned Model and Runtime
+### Model and Runtime
 
 - Runtime: Ollama CPU mode
 - Model: `qwen2.5:1.5b`
-- Text-to-speech: Offline TTS using `pyttsx3` / `eSpeak`
+- Text-to-speech: Offline TTS using `pyttsx3` with local system TTS fallback
 - Storage: SQLite
 - Backend: Python + FastAPI
 - Frontend: React + Vite + plain CSS
 
-The planned model is intentionally small so that it can run on normal laptops in CPU-only environments.
+The model is intentionally small so that it can run on normal laptops in CPU-only environments. If Ollama is unavailable, the backend returns a safe fallback response with the same JSON schema.
 
 ---
 
 ## Offline-First Approach
 
-The frontend MVP works without backend upload or cloud API calls after dependencies are installed.
+The MVP works without cloud API calls after dependencies are installed.
 
 The hackathon demo will show StoryMirror running with the network turned off.
 
-Current offline-safe frontend features include:
+Current offline-safe features include:
 
 - Paste or upload story text
 - Store drafts locally
 - Read `.txt` files directly in the browser
 - Preserve paragraphs and line breaks in story preview
-- Analyze story using mock reader feedback data
+- Analyze story using the local backend
+- Fall back to mock reader feedback when the backend is unavailable
 - Display structured feedback inside the app
 - Show confidence labels that explain how accurate the AI thinks feedback is
-- Show basic placeholder CPU, memory, and inference-time metrics
-
-Planned offline backend features include:
-
 - Narrate the story using offline text-to-speech
 - Analyze the story using a local CPU model
 - Save feedback locally using SQLite
-- Replace mock feedback with local model output
+- Show CPU, memory, TTS, and inference-time metrics
 
 No external APIs are required for the core app.
 
@@ -152,12 +149,14 @@ The current frontend MVP includes:
 - Display story in readable format
 - Validate non-`.txt` upload attempts with a clear error
 - Show file-read errors with a clear message
-- Analyze story from a reader’s perspective using mock data
+- Analyze story from a reader’s perspective using the local backend
+- Fall back to mock feedback when the backend is unavailable
 - Show confusing, slow, emotional, repetitive, and strong sections
 - Show suggested fixes
 - Show confidence as an accuracy scale instead of only percentages
 - Store drafts in browser local storage
-- Show CPU, memory, and inference-time placeholder cards
+- Store backend drafts, feedback, narration records, and metrics in SQLite
+- Show CPU, memory, TTS, and inference-time metrics
 - Use plain CSS with React and Vite
 
 ---
@@ -256,10 +255,19 @@ Example:
 
 ```text
 storymirror/
+├── backend/
+│   ├── analyzer.py
+│   ├── config.py
+│   ├── database.py
+│   ├── main.py
+│   ├── metrics.py
+│   ├── schemas.py
+│   └── tts.py
 ├── frontend/
 │   ├── src/
 │   │   ├── App.jsx
 │   │   ├── App.css
+│   │   ├── api.js
 │   │   ├── index.css
 │   │   └── mockFeedback.js
 │   ├── package.json
@@ -270,6 +278,11 @@ storymirror/
 ├── scripts/
 │   ├── check_markdown.py
 │   └── check_repo_compliance.py
+├── tests/
+│   ├── test_endpoints.py
+│   └── test_offline_cpu_compliance.py
+├── requirements.txt
+├── pyproject.toml
 ├── README.md
 └── LICENSE
 ```
@@ -288,6 +301,19 @@ Go to the project directory:
 
 ```bash
 cd storymirror
+```
+
+Create and activate a Python virtual environment:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+Install backend dependencies:
+
+```bash
+pip install -r requirements.txt
 ```
 
 Go to the frontend folder:
@@ -316,13 +342,17 @@ python3 scripts/check_markdown.py
 python3 scripts/check_repo_compliance.py
 ```
 
-Planned backend setup will add Python, FastAPI, Ollama, TTS, and SQLite instructions when those files are implemented.
-
 ---
 
 ## Run Locally
 
-Start the frontend:
+Start the backend:
+
+```bash
+uvicorn backend.main:app --reload
+```
+
+Start the frontend in another terminal:
 
 ```bash
 cd frontend
@@ -337,7 +367,7 @@ http://localhost:5173
 
 ---
 
-## Current Frontend Flow
+## Current App Flow
 
 1. Paste story text into the textarea, or upload a `.txt` file.
 2. The textarea and Story Preview update from the same story text state.
@@ -345,20 +375,34 @@ http://localhost:5173
 4. Uploading a non-`.txt` file shows `Please upload a .txt file.`
 5. Clicking `Analyze Story` with no text shows `Please paste or upload a story first.`
 6. Clicking `Analyze Story` with text briefly shows `Analyzing story locally...`
-7. Mock reader feedback appears with sections for confusing text, slow pacing, emotional peaks, repetition, strong lines, suggested fixes, and summary.
-8. Confidence values are displayed as an accuracy scale such as `High confidence`, with a short explanation of how accurate the AI thinks the feedback is.
+7. The frontend tries `POST http://localhost:8000/analyze`.
+8. If the backend works, backend reader feedback appears with a `Local AI mode` badge.
+9. If the backend is unavailable, mock feedback appears with a `Mock mode` badge.
+10. Clicking `Read Story` tries `POST http://localhost:8000/tts` and shows narration status/audio path.
+11. Metrics load from `GET http://localhost:8000/metrics` and fall back to mock metrics if unavailable.
+12. Confidence values are displayed as an accuracy scale such as `High confidence`, with a short explanation of how accurate the AI thinks the feedback is.
 
 ---
 
-## Planned Backend Flow
+## Backend Endpoints
 
-The backend is not connected yet. Planned local backend work includes:
+- `GET /health`
+- `POST /analyze`
+- `POST /tts`
+- `GET /metrics`
 
-- FastAPI API for story analysis
-- Local CPU inference through Ollama or another local CPU-compatible runtime
-- Offline TTS
-- SQLite persistence
-- Runtime metrics for inference time and memory usage
+The frontend expects backend feedback fields:
+
+- `overall_impression`
+- `reader_profile`
+- `confusing_sections`
+- `slow_sections`
+- `emotional_peaks`
+- `repetitive_lines`
+- `strong_lines`
+- `suggested_fixes`
+- `summary`
+- `confidence_overall`
 
 ---
 
@@ -372,9 +416,9 @@ To test StoryMirror in offline mode:
 4. Paste or upload a `.txt` story.
 5. Confirm the textarea and Story Preview both update.
 6. Click `Analyze Story`.
-7. Confirm that structured mock feedback appears.
+7. Confirm that structured backend feedback appears, or mock fallback appears if backend is stopped.
 8. Confirm that confidence labels explain how accurate the AI thinks each item is.
-9. Confirm that placeholder CPU, memory, and inference-time metrics are visible.
+9. Confirm that CPU, memory, TTS, and inference-time metrics are visible.
 
 Expected result:
 
@@ -433,25 +477,20 @@ The hackathon demo will follow this flow:
 3. Upload a `.txt` file and show that the textarea and preview update.
 4. Try a non-`.txt` file and show the validation message.
 5. Click `Analyze Story`.
-6. Show reader-style mock feedback.
+6. Show reader-style backend feedback.
 7. Show confusing, slow, emotional, repetitive, and strong sections.
 8. Show confidence scale labels and accuracy explanations.
-9. Show CPU, memory, and inference-time placeholder metrics.
+9. Show CPU, memory, TTS, and inference-time metrics.
 
 ---
 
 ## Performance Metrics
 
-StoryMirror currently shows placeholder local performance metrics:
+StoryMirror shows local performance metrics:
 
 - Offline mode readiness
 - CPU-only inference readiness
 - Last inference time
-- Memory usage
-
-Planned metrics include:
-
-- Real inference time
 - Narration generation time
 - CPU usage
 - Memory usage
@@ -484,9 +523,9 @@ Responsibilities:
 
 - Build paste/upload UI
 - Build story display view
-- Build mock feedback view
+- Build backend/mock feedback view
 - Build confidence scale labels
-- Build narration controls when backend/TTS is ready
+- Build narration status controls
 - Build edit and accept/reject suggestion flow later
 - Build metrics dashboard
 - Prepare demo story
@@ -529,15 +568,18 @@ For Phase 2, the MVP should demonstrate:
 - [x] File-read error handling
 - [x] Mock Analyze Story flow
 - [x] Structured mock feedback object
+- [x] Backend `/analyze` integration
+- [x] Backend `/tts` integration
+- [x] Backend `/metrics` integration
 - [x] Confidence accuracy scale labels
 - [x] Save Draft using browser local storage
-- [x] Placeholder offline/CPU metrics
-- [ ] Local narration
-- [ ] Local AI analysis
-- [ ] SQLite storage
+- [x] Local narration endpoint
+- [x] Local AI analysis endpoint with fallback
+- [x] SQLite storage
+- [x] Offline/CPU metrics
 - [ ] Real highlighted inline story sections
-- [ ] End-to-end offline backend demo
-- [ ] CPU-only inference
+- [x] End-to-end offline backend demo path
+- [x] CPU-only inference path
 
 ---
 
@@ -575,11 +617,11 @@ Planned checks:
 - Mock reader feedback - done
 - Confidence accuracy scale - done
 - Placeholder CPU and memory metrics - done
-- Local narration - planned
-- Local analysis - planned
-- SQLite storage - planned
+- Local narration - done
+- Local analysis endpoint - done
+- SQLite storage - done
 - Feedback highlighting - planned
-- End-to-end offline demo - planned
+- End-to-end offline demo - ready for manual demo
 
 ### Future Improvements
 
@@ -602,15 +644,15 @@ StoryMirror is an offline AI reader companion that narrates and analyzes stories
 
 ### Is this just a text-to-speech app?
 
-No. Narration is planned as one part of the app. StoryMirror also gives structured reader-style feedback.
+No. Narration is one part of the app. StoryMirror also gives structured reader-style feedback.
 
 ### Does StoryMirror use cloud APIs?
 
-No. The current frontend does not call cloud APIs. The planned backend is also designed to run locally.
+No. The frontend and backend are designed to run locally without cloud APIs.
 
 ### Does StoryMirror need internet?
 
-No. After setup, the current frontend demo works offline. Backend model setup will need local model dependencies installed first.
+No. After dependencies and the local model are installed, the integrated demo works offline.
 
 ### Does StoryMirror need a GPU?
 

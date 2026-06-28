@@ -5,8 +5,8 @@ requests
 psutil
 pyttsx3
 sqlalchemy
-edge-tts
 pytest
+httpx2
 ruff
 black
 bandit

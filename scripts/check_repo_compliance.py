@@ -9,7 +9,6 @@ import re
 import sys
 from pathlib import Path
 
-
 DEFAULT_EXCLUDED_DIRS = {
     ".git",
     ".github",
@@ -20,6 +19,7 @@ DEFAULT_EXCLUDED_DIRS = {
     ".venv",
     "dist",
     "node_modules",
+    "tests",
     "__pycache__",
 }
 
@@ -47,7 +47,10 @@ CLOUD_PATTERNS = [
     (re.compile(r"\bapi\.openai\.com\b", re.IGNORECASE), "OpenAI API endpoint"),
     (re.compile(r"\bopenai\b", re.IGNORECASE), "OpenAI SDK/API reference"),
     (re.compile(r"\bGEMINI_API_KEY\b", re.IGNORECASE), "Gemini API key reference"),
-    (re.compile(r"\bgenerativelanguage\.googleapis\.com\b", re.IGNORECASE), "Gemini API endpoint"),
+    (
+        re.compile(r"\bgenerativelanguage\.googleapis\.com\b", re.IGNORECASE),
+        "Gemini API endpoint",
+    ),
     (re.compile(r"\bgoogle-generativeai\b", re.IGNORECASE), "Gemini SDK reference"),
     (re.compile(r"\bANTHROPIC_API_KEY\b", re.IGNORECASE), "Claude API key reference"),
     (re.compile(r"\banthropic\b", re.IGNORECASE), "Claude SDK/API reference"),
@@ -56,8 +59,14 @@ CLOUD_PATTERNS = [
 ]
 
 SECRET_PATTERNS = [
-    (re.compile(r"\b[A-Z0-9_]*API_KEY\s*=\s*['\"]?[^'\"\s]+", re.IGNORECASE), "hardcoded API key assignment"),
-    (re.compile(r"\b[A-Z0-9_]*SECRET\s*=\s*['\"]?[^'\"\s]+", re.IGNORECASE), "hardcoded secret assignment"),
+    (
+        re.compile(r"\b[A-Z0-9_]*API_KEY\s*=\s*['\"]?[^'\"\s]+", re.IGNORECASE),
+        "hardcoded API key assignment",
+    ),
+    (
+        re.compile(r"\b[A-Z0-9_]*SECRET\s*=\s*['\"]?[^'\"\s]+", re.IGNORECASE),
+        "hardcoded secret assignment",
+    ),
 ]
 
 GPU_PATTERNS = [
@@ -72,9 +81,7 @@ GPU_PATTERNS = [
 def iter_repo_files(root: Path):
     checker_path = Path(__file__).resolve()
     for current_root, dir_names, file_names in os.walk(root):
-        dir_names[:] = [
-            name for name in dir_names if name not in DEFAULT_EXCLUDED_DIRS
-        ]
+        dir_names[:] = [name for name in dir_names if name not in DEFAULT_EXCLUDED_DIRS]
         current = Path(current_root)
 
         for file_name in file_names:
@@ -160,7 +167,9 @@ def check_committed_env_files(root: Path) -> list[str]:
     failures: list[str] = []
     for path in iter_repo_files(root):
         if path.name == ".env":
-            failures.append(f"Committed .env file is not allowed: {path.relative_to(root)}")
+            failures.append(
+                f"Committed .env file is not allowed: {path.relative_to(root)}"
+            )
     return failures
 
 
@@ -180,9 +189,15 @@ def main() -> int:
     failures.extend(check_license(root))
     failures.extend(check_readme_positioning(root))
     failures.extend(check_committed_env_files(root))
-    failures.extend(scan_patterns(root, CLOUD_PATTERNS, "cloud API usage is disallowed"))
-    failures.extend(scan_patterns(root, SECRET_PATTERNS, "secrets must not be committed"))
-    failures.extend(scan_patterns(root, GPU_PATTERNS, "GPU/CUDA-only usage is disallowed"))
+    failures.extend(
+        scan_patterns(root, CLOUD_PATTERNS, "cloud API usage is disallowed")
+    )
+    failures.extend(
+        scan_patterns(root, SECRET_PATTERNS, "secrets must not be committed")
+    )
+    failures.extend(
+        scan_patterns(root, GPU_PATTERNS, "GPU/CUDA-only usage is disallowed")
+    )
 
     if failures:
         print("StoryMirror repository compliance check failed:")

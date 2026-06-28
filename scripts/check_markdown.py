@@ -7,9 +7,8 @@ import re
 import sys
 from pathlib import Path
 
-
 LINK_PATTERN = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
-EXCLUDED_DIRS = {".git", ".github", ".specify", "node_modules", "dist"}
+EXCLUDED_DIRS = {".git", ".github", ".specify", ".venv", "node_modules", "dist"}
 
 
 def markdown_files(root: Path) -> list[Path]:
@@ -36,10 +35,7 @@ def check_file(root: Path, path: Path) -> list[str]:
 
     for match in LINK_PATTERN.finditer(text):
         target = match.group(1).strip()
-        if (
-            target.startswith(("http://", "https://", "mailto:", "#"))
-            or target == ""
-        ):
+        if target.startswith(("http://", "https://", "mailto:", "#")) or target == "":
             continue
 
         target_path = (path.parent / target.split("#", 1)[0]).resolve()

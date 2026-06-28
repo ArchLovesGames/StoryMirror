@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import List, Optional
 from datetime import datetime
 
@@ -52,12 +52,12 @@ class SuggestedFix(BaseModel):
 class StoryFeedback(BaseModel):
     overall_impression: str
     reader_profile: str = "general_reader"
-    confusing_sections: List[ConfusingSection] = []
-    slow_sections: List[SlowSection] = []
-    emotional_peaks: List[EmotionalPeak] = []
-    repetitive_lines: List[RepetitiveLine] = []
-    strong_lines: List[StrongLine] = []
-    suggested_fixes: List[SuggestedFix] = []
+    confusing_sections: List[ConfusingSection] = Field(default_factory=list)
+    slow_sections: List[SlowSection] = Field(default_factory=list)
+    emotional_peaks: List[EmotionalPeak] = Field(default_factory=list)
+    repetitive_lines: List[RepetitiveLine] = Field(default_factory=list)
+    strong_lines: List[StrongLine] = Field(default_factory=list)
+    suggested_fixes: List[SuggestedFix] = Field(default_factory=list)
     summary: str
     confidence_overall: float
 
