@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import './App.css'
+import { mockFeedback } from './mockFeedback'
 
 const metrics = [
   { label: 'Offline Mode', value: 'Ready' },
@@ -7,6 +8,132 @@ const metrics = [
   { label: 'Last inference time', value: 'Not run yet' },
   { label: 'Memory usage', value: 'Not run yet' },
 ]
+
+function formatConfidence(value) {
+  return `${Math.round(value * 100)}% confidence`
+}
+
+function FeedbackList({ title, items, renderItem }) {
+  if (!items.length) {
+    return null
+  }
+
+  return (
+    <section className="feedback-section">
+      <h3>{title}</h3>
+      <ul>
+        {items.map((item, index) => (
+          <li key={`${title}-${index}`}>{renderItem(item)}</li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function ReaderFeedback({ feedback }) {
+  if (typeof feedback === 'string') {
+    return <p className="feedback-box">{feedback}</p>
+  }
+
+  return (
+    <div className="feedback-results">
+      <section className="feedback-section">
+        <h3>Overall Impression</h3>
+        <p>{feedback.overall_impression}</p>
+      </section>
+
+      <dl className="feedback-meta">
+        <div>
+          <dt>Reader Profile</dt>
+          <dd>{feedback.reader_profile}</dd>
+        </div>
+        <div>
+          <dt>Overall Confidence</dt>
+          <dd>{formatConfidence(feedback.confidence_overall)}</dd>
+        </div>
+      </dl>
+
+      <FeedbackList
+        title="Confusing Sections"
+        items={feedback.confusing_sections}
+        renderItem={(item) => (
+          <>
+            <strong>{item.text}</strong>
+            <span>{item.reason}</span>
+            <small>{formatConfidence(item.confidence)}</small>
+          </>
+        )}
+      />
+
+      <FeedbackList
+        title="Slow Sections"
+        items={feedback.slow_sections}
+        renderItem={(item) => (
+          <>
+            <strong>Paragraph {item.paragraph}</strong>
+            <span>{item.reason}</span>
+            <small>{formatConfidence(item.confidence)}</small>
+          </>
+        )}
+      />
+
+      <FeedbackList
+        title="Emotional Peaks"
+        items={feedback.emotional_peaks}
+        renderItem={(item) => (
+          <>
+            <strong>
+              Paragraph {item.paragraph}: {item.emotion}
+            </strong>
+            <span>{item.reason}</span>
+            <small>{formatConfidence(item.confidence)}</small>
+          </>
+        )}
+      />
+
+      <FeedbackList
+        title="Repetitive Lines"
+        items={feedback.repetitive_lines}
+        renderItem={(item) => (
+          <>
+            <strong>{item.text}</strong>
+            <span>{item.reason}</span>
+            <small>{formatConfidence(item.confidence)}</small>
+          </>
+        )}
+      />
+
+      <FeedbackList
+        title="Strong Lines"
+        items={feedback.strong_lines}
+        renderItem={(item) => (
+          <>
+            <strong>{item.text}</strong>
+            <span>{item.reason}</span>
+            <small>{formatConfidence(item.confidence)}</small>
+          </>
+        )}
+      />
+
+      <FeedbackList
+        title="Suggested Fixes"
+        items={feedback.suggested_fixes}
+        renderItem={(item) => (
+          <>
+            <strong>{item.original}</strong>
+            <span>{item.suggestion}</span>
+            <small>{item.reason}</small>
+          </>
+        )}
+      />
+
+      <section className="feedback-section">
+        <h3>Summary</h3>
+        <p>{feedback.summary}</p>
+      </section>
+    </div>
+  )
+}
 
 function App() {
   const [storyText, setStoryText] = useState('')
@@ -47,13 +174,14 @@ function App() {
 
   const handleAnalyzeStory = () => {
     if (!storyText.trim()) {
-      setReaderFeedback('Paste or upload a story before running analysis.')
+      setReaderFeedback('Please paste or upload a story first.')
       return
     }
 
-    setReaderFeedback(
-      'Analysis placeholder: reader pacing, clarity, and emotional resonance feedback will appear here.',
-    )
+    setReaderFeedback('Analyzing story locally...')
+    window.setTimeout(() => {
+      setReaderFeedback(mockFeedback)
+    }, 500)
   }
 
   const handleSaveDraft = () => {
@@ -128,7 +256,7 @@ function App() {
           <div className="section-heading">
             <h2 id="reader-feedback-title">Reader Feedback</h2>
           </div>
-          <p className="feedback-box">{readerFeedback}</p>
+          <ReaderFeedback feedback={readerFeedback} />
         </aside>
       </section>
 
