@@ -139,10 +139,14 @@ function hasRequiredFeedbackFields(feedback) {
 }
 
 function isLocalAiFeedback(feedback) {
+  if (feedback?.source === 'fallback' || feedback?.analysis_source === 'fallback') {
+    return false
+  }
+
   return (
     feedback?.analysis_source === 'local_ai' ||
     feedback?.source === 'local_ai' ||
-    (!feedback?.analysis_source && hasRequiredFeedbackFields(feedback))
+    (!feedback?.analysis_source && !feedback?.source && hasRequiredFeedbackFields(feedback))
   )
 }
 

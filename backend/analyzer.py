@@ -128,6 +128,42 @@ def validate_feedback_json(data: dict) -> bool:
     return True
 
 
+def normalize_feedback_json(data: dict) -> dict:
+    normalized = dict(data)
+    normalized.setdefault("reader_profile", "general_reader")
+
+    list_defaults = {
+        "confusing_sections": {"text": "", "reason": "", "confidence": 0.6},
+        "slow_sections": {"paragraph": 1, "reason": "", "confidence": 0.6},
+        "emotional_peaks": {
+            "paragraph": 1,
+            "emotion": "emotion",
+            "reason": "",
+            "confidence": 0.6,
+        },
+        "repetitive_lines": {"text": "", "reason": "", "confidence": 0.6},
+        "strong_lines": {"text": "", "reason": "", "confidence": 0.6},
+        "suggested_fixes": {"original": "", "suggestion": "", "reason": ""},
+    }
+
+    for field, defaults in list_defaults.items():
+        items = normalized.get(field, [])
+        if not isinstance(items, list):
+            items = []
+
+        normalized[field] = [
+            {**defaults, **item} for item in items if isinstance(item, dict)
+        ]
+
+    try:
+        confidence = float(normalized.get("confidence_overall", 0.7))
+    except (TypeError, ValueError):
+        confidence = 0.7
+    normalized["confidence_overall"] = min(max(confidence, 0.0), 1.0)
+
+    return normalized
+
+
 def get_fallback_feedback() -> StoryFeedback:
     return StoryFeedback(
         overall_impression=(
@@ -191,12 +227,14 @@ def analyze_story(story_text: str) -> StoryFeedback:
         print("Ollama returned invalid JSON; using fallback feedback.")
         return get_fallback_feedback()
 
-    if not validate_feedback_json(parsed_json):
+    normalized_json = normalize_feedback_json(parsed_json)
+
+    if not validate_feedback_json(normalized_json):
         print("Ollama JSON is missing required fields; using fallback feedback.")
         return get_fallback_feedback()
 
     try:
-        return StoryFeedback(**parsed_json, source="ollama")
+        return StoryFeedback(**normalized_json, source="local_ai")
     except Exception as exc:
         print(f"Failed to coerce Ollama JSON into StoryFeedback: {exc}")
         return get_fallback_feedback()
