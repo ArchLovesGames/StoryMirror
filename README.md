@@ -490,6 +490,7 @@ No external inference service is used by the current frontend.
 
 This demo is intended to run without internet after dependencies and the local Ollama model are installed.
 It is configured to use CPU inference, not GPU inference, when you start Ollama with the CPU-only command above.
+The frontend will try both `http://localhost:8000` and `http://127.0.0.1:8000` so browser loopback differences do not block local use.
 
 The backend `/analyze` endpoint can be verified with:
 

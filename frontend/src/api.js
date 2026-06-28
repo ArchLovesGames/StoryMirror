@@ -1,21 +1,31 @@
-const API_BASE_URL = 'http://localhost:8000'
+const API_BASE_URLS = ['http://localhost:8000', 'http://127.0.0.1:8000']
 
 async function requestJson(path, options = {}) {
   const { headers, ...requestOptions } = options
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...requestOptions,
-    headers: {
-      'Content-Type': 'application/json',
-      ...headers,
-    },
-  })
+  let lastError = null
 
-  if (!response.ok) {
-    throw new Error(`Backend request failed with status ${response.status}`)
+  for (const baseUrl of API_BASE_URLS) {
+    try {
+      const response = await fetch(`${baseUrl}${path}`, {
+        ...requestOptions,
+        headers: {
+          'Content-Type': 'application/json',
+          ...headers,
+        },
+      })
+
+      if (!response.ok) {
+        throw new Error(`Backend request failed with status ${response.status}`)
+      }
+
+      return response.json()
+    } catch (error) {
+      lastError = error
+    }
   }
 
-  return response.json()
+  throw lastError || new Error('Backend request failed')
 }
 
 export async function analyzeStory(storyText) {
