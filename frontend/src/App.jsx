@@ -10,23 +10,35 @@ const metrics = [
 
 function App() {
   const [storyText, setStoryText] = useState('')
+  const [uploadError, setUploadError] = useState('')
   const [readerFeedback, setReaderFeedback] = useState(
     'Run analysis to see reader feedback.',
   )
 
-  const handleFileUpload = (event) => {
+  const handleFileUpload = async (event) => {
     const file = event.target.files?.[0]
+    const input = event.currentTarget
 
     if (!file) {
       return
     }
 
-    const reader = new FileReader()
-    reader.onload = () => {
-      setStoryText(String(reader.result || ''))
-      setReaderFeedback('Run analysis to see reader feedback.')
+    if (!file.name.toLowerCase().endsWith('.txt')) {
+      setUploadError('Please upload a .txt file.')
+      input.value = ''
+      return
     }
-    reader.readAsText(file)
+
+    try {
+      const text = await file.text()
+      setStoryText(text)
+      setUploadError('')
+      setReaderFeedback('Run analysis to see reader feedback.')
+    } catch {
+      setUploadError('Could not read the selected file. Please try another .txt file.')
+    } finally {
+      input.value = ''
+    }
   }
 
   const handleReadStory = () => {
@@ -69,6 +81,7 @@ function App() {
           value={storyText}
           onChange={(event) => {
             setStoryText(event.target.value)
+            setUploadError('')
             setReaderFeedback('Run analysis to see reader feedback.')
           }}
           placeholder="Paste your story text here..."
@@ -80,6 +93,11 @@ function App() {
             <span>.txt file upload</span>
             <input type="file" accept=".txt,text/plain" onChange={handleFileUpload} />
           </label>
+          {uploadError ? (
+            <p className="upload-error" role="alert">
+              {uploadError}
+            </p>
+          ) : null}
 
           <div className="button-group" aria-label="Story actions">
             <button type="button" onClick={handleReadStory}>

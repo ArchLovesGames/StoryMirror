@@ -90,6 +90,13 @@ input:focus-visible {
   color: var(--text);
 }
 
+.upload-error {
+  max-width: 280px;
+  color: #a33528;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
 .button-group {
   display: flex;
   flex-wrap: wrap;
