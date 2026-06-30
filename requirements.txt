@@ -11,7 +11,7 @@ sqlalchemy
 pytest
 httpx
 ruff
-black
+black>=26.3.1
 bandit
 pip-audit
 pre-commit
@@ -19,3 +19,5 @@ mypy
 pytest-cov
 detect-secrets
 types-requests
+msgpack>=1.2.1
+filelock>=3.20.3
