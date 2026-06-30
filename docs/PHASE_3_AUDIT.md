@@ -4,9 +4,15 @@ Run these commands from the repository root unless noted.
 
 ## Frontend
 
+Node 22 is required for local frontend checks. On the macOS Homebrew shell runner,
+prefer the installed `node@22` binary before running npm commands:
+
 ```bash
 cd frontend
-npm install
+export PATH="/opt/homebrew/opt/node@22/bin:$PATH"
+node -v
+node -e "const v=process.versions.node.split('.').map(Number); if (v[0] < 22 && !(v[0] === 20 && v[1] >= 19)) { console.error('Node 20.19+ or 22.12+ required, found ' + process.version); process.exit(1); }"
+npm ci
 npm run lint
 npm run build
 npm audit --audit-level=high

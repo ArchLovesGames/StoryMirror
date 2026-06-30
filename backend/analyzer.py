@@ -1,6 +1,6 @@
 import json
 import re
-from typing import Any, cast
+from typing import Any, Optional, cast
 
 import requests
 
@@ -76,7 +76,7 @@ Story:
 """
 
 
-def extract_json_from_response(response_text: str) -> dict[str, Any] | None:
+def extract_json_from_response(response_text: str) -> Optional[dict[str, Any]]:
     try:
         return json.loads(response_text)
     except json.JSONDecodeError:
