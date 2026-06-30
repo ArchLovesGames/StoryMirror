@@ -7,10 +7,10 @@ StoryMirror is submitted as a web application. The public deployment is the Reac
 Expected GitLab Pages URL:
 
 ```text
-https://archishasingh.code.swecha.org/storymirror
+$CI_PAGES_URL
 ```
 
-If GitLab assigns a different Pages path, update the `pages` job environment URL in `.gitlab-ci.yml` and use the actual URL in the hackathon submission.
+If GitLab assigns a different Pages path, use the URL shown in the Pages job or the `production` environment in GitLab. Do not rely on a hardcoded URL unless the project has a confirmed custom domain.
 
 ## Deployment Details To Paste
 
@@ -18,9 +18,9 @@ Use these values for the Phase 2 web application submission and GitLab Environme
 
 ```text
 Application type: Web application
-Live application URL: https://archishasingh.code.swecha.org/storymirror
+Live application URL: $CI_PAGES_URL
 GitLab Environment name: production
-GitLab Environment URL: https://archishasingh.code.swecha.org/storymirror
+GitLab Environment URL: $CI_PAGES_URL
 Deployment method: GitLab Pages
 Project description: Offline-first, CPU-first AI reader companion that narrates and analyzes stories locally using Ollama and structured feedback JSON.
 ```
@@ -53,7 +53,7 @@ Expected environment:
 
 ```text
 Name: production
-URL: https://archishasingh.code.swecha.org/storymirror
+URL: $CI_PAGES_URL
 ```
 
 Reviewers should open the public URL to load the web app UI. The deployed frontend is the web app shell and PWA. For full local AI inference, reviewers should run the backend and Ollama locally because StoryMirror is offline-first, CPU-first, and does not use cloud AI APIs.

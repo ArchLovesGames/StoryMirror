@@ -33,7 +33,7 @@ https://code.swecha.org/archishasingh/storymirror
 
 StoryMirror is submitted as a web application.
 
-- Live URL: `https://archishasingh.code.swecha.org/storymirror`
+- Live URL: the GitLab Pages URL shown in the `production` environment
 - GitLab Environment: `production`
 - Environment URL location: `Operate -> Environments`
 - Deployment target: GitLab Pages static frontend/PWA
@@ -42,9 +42,9 @@ Copy-ready deployment details:
 
 ```text
 Application type: Web application
-Live application URL: https://archishasingh.code.swecha.org/storymirror
+Live application URL: the GitLab Pages URL shown in the `production` environment
 GitLab Environment name: production
-GitLab Environment URL: https://archishasingh.code.swecha.org/storymirror
+GitLab Environment URL: the GitLab Pages URL shown in the `production` environment
 Deployment method: GitLab Pages
 Project description: Offline-first, CPU-first AI reader companion that narrates and analyzes stories locally using Ollama and structured feedback JSON.
 ```

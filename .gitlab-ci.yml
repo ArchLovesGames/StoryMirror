@@ -165,6 +165,6 @@ pages:
       - public
   environment:
     name: production
-    url: https://archishasingh.code.swecha.org/storymirror
+    url: $CI_PAGES_URL
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'

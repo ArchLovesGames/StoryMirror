@@ -4,9 +4,9 @@
 
 ```text
 Application type: Web application
-Live application URL: https://archishasingh.code.swecha.org/storymirror
+Live application URL: the GitLab Pages URL shown in the `production` environment
 GitLab Environment name: production
-GitLab Environment URL: https://archishasingh.code.swecha.org/storymirror
+GitLab Environment URL: the GitLab Pages URL shown in the `production` environment
 Deployment method: GitLab Pages
 Project description: Offline-first, CPU-first AI reader companion that narrates and analyzes stories locally using Ollama and structured feedback JSON.
 ```
@@ -35,11 +35,7 @@ StoryMirror is submitted as a web application. The deployed public frontend is a
 
 5. Confirm the `production` environment exists.
 
-6. Confirm the Environment URL is the public GitLab Pages URL:
-
-   ```text
-   https://archishasingh.code.swecha.org/storymirror
-   ```
+6. Confirm the Environment URL is the public GitLab Pages URL shown by GitLab.
 
 7. Create the release tag:
 
