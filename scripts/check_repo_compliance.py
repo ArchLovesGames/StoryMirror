@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -76,6 +77,13 @@ SECRET_PATTERNS = [
         re.compile(r"\b[A-Z0-9_]*SECRET\s*=\s*['\"]?[^'\"\s]+", re.IGNORECASE),
         "hardcoded secret assignment",
     ),
+]
+
+README_FORBIDDEN_PATTERNS = [
+    (re.compile(r"\bAPI_KEY\b", re.IGNORECASE), "template API_KEY reference"),
+    (re.compile(r"\bANOTHER_API_KEY\b", re.IGNORECASE), "template API key"),
+    (re.compile(r"\bfake@fake\.com\b", re.IGNORECASE), "fake email address"),
+    (re.compile(r"\bMIT license\b", re.IGNORECASE), "incorrect MIT license mention"),
 ]
 
 GPU_PATTERNS = [
@@ -185,15 +193,50 @@ def check_readme_positioning(root: Path) -> list[str]:
         "qwen2.5:1.5b": "README must mention qwen2.5:1.5b",
         "agpl-3.0": "README must mention AGPL-3.0",
     }
-    return [message for term, message in required_terms.items() if term not in text]
+    failures = [message for term, message in required_terms.items() if term not in text]
+    original_text = read_text(readme_path)
+    for pattern, label in README_FORBIDDEN_PATTERNS:
+        match = pattern.search(original_text)
+        if match:
+            failures.append(
+                f"README.md:{line_number(original_text, match.start())}: "
+                f"forbidden template content: {label}"
+            )
+
+    return failures
 
 
 def check_committed_env_files(root: Path) -> list[str]:
     failures: list[str] = []
     for path in iter_repo_files(root):
-        if path.name == ".env":
+        if path.name == ".env" or path.name.startswith(".env."):
             failures.append(
-                f"Committed .env file is not allowed: {path.relative_to(root)}"
+                f"Committed environment file is not allowed: {path.relative_to(root)}"
+            )
+    return failures
+
+
+def git_tracked_files(root: Path) -> list[Path]:
+    try:
+        result = subprocess.run(
+            ["git", "ls-files"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return []
+
+    return [root / line for line in result.stdout.splitlines() if line]
+
+
+def check_committed_database_files(root: Path) -> list[str]:
+    failures: list[str] = []
+    for path in git_tracked_files(root):
+        if path.suffix.lower() in {".db", ".sqlite", ".sqlite3"}:
+            failures.append(
+                f"Committed database file is not allowed: {path.relative_to(root)}"
             )
     return failures
 
@@ -246,6 +289,7 @@ def main() -> int:
     failures.extend(check_license(root))
     failures.extend(check_readme_positioning(root))
     failures.extend(check_committed_env_files(root))
+    failures.extend(check_committed_database_files(root))
     failures.extend(check_ci_pipeline(root))
     failures.extend(
         scan_patterns(root, CLOUD_PATTERNS, "cloud API usage is disallowed")

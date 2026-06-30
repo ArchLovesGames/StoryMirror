@@ -1,11 +1,18 @@
 # Changelog
 
-## Unreleased
+## [0.1.0] - 2026-06-30
 
-- Cleaned the repository for Phase 3 audit readiness.
-- Added real repo compliance checks and backend test coverage.
-- Documented the offline CPU-only Ollama setup for StoryMirror.
+### Added
 
-## 2026-06-28
-
-- Finalized the Phase 2 MVP with paste, upload, preview, narration, local analysis, and SQLite storage.
+- Offline StoryMirror MVP
+- Paste story text
+- Upload .txt file
+- Local AI analysis using Ollama CPU mode
+- qwen2.5:1.5b model support
+- Local narration
+- Structured feedback JSON
+- Highlighted feedback sections
+- SQLite/local storage
+- Metrics dashboard
+- Offline demo flow
+- CI/pre-commit audit setup
