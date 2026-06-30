@@ -59,7 +59,8 @@ pytest --cov=backend --cov-report=term-missing --cov-fail-under=50
 
 ## Local GitLab Runner
 
-Run individual jobs with the shell executor:
+Run individual jobs with the shell executor.
+The runner should be tagged `storymirror-shell` so GitLab does not route jobs to an unrelated Docker-based runner:
 
 ```bash
 gitlab-runner exec shell repo_compliance

@@ -11,7 +11,7 @@ stages:
 default:
   interruptible: true
   tags:
-    - shell
+    - storymirror-shell
 
 .python_job:
   image: python:3.11-slim
