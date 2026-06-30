@@ -11,119 +11,124 @@ stages:
 default:
   interruptible: true
 
-backend_install:
-  stage: test
+.python_job:
   image: python:3.11-slim
-  script:
+  before_script:
     - python3 -m venv .venv
+    - .venv/bin/python -m pip install --upgrade pip
     - .venv/bin/pip install -r requirements.txt
 
-format_backend:
-  stage: format
+.python_git_job:
   image: python:3.11-slim
-  script:
+  before_script:
+    - |
+      if ! command -v git >/dev/null 2>&1; then
+        if command -v apt-get >/dev/null 2>&1; then
+          apt-get update
+          apt-get install -y git
+        else
+          echo "git is required for this CI job"
+          exit 1
+        fi
+      fi
     - python3 -m venv .venv
+    - .venv/bin/python -m pip install --upgrade pip
     - .venv/bin/pip install -r requirements.txt
+
+.frontend_job:
+  image: node:22-bookworm
+  before_script:
+    - cd frontend
+    - npm ci
+
+backend_install:
+  extends: .python_job
+  stage: test
+  script:
+    - .venv/bin/python -m pip check
+
+format_backend:
+  extends: .python_job
+  stage: format
+  script:
     - .venv/bin/black --check backend tests
 
 lint_backend:
+  extends: .python_job
   stage: lint
-  image: python:3.11-slim
   script:
-    - python3 -m venv .venv
-    - .venv/bin/pip install -r requirements.txt
     - .venv/bin/ruff check backend tests
 
 type_check_backend:
+  extends: .python_job
   stage: type_check
-  image: python:3.11-slim
   script:
-    - python3 -m venv .venv
-    - .venv/bin/pip install -r requirements.txt
     - .venv/bin/mypy backend
 
 test_backend:
+  extends: .python_job
   stage: test
-  image: python:3.11-slim
+  variables:
+    STORYMIRROR_DATA_DIR: /tmp/storymirror-ci-data
   script:
-    - python3 -m venv .venv
-    - .venv/bin/pip install -r requirements.txt
-    - STORYMIRROR_DATA_DIR=/tmp/storymirror-ci-data .venv/bin/pytest
+    - .venv/bin/pytest
 
 coverage_backend:
+  extends: .python_job
   stage: coverage
-  image: python:3.11-slim
+  variables:
+    STORYMIRROR_DATA_DIR: /tmp/storymirror-ci-data
   script:
-    - python3 -m venv .venv
-    - .venv/bin/pip install -r requirements.txt
-    - STORYMIRROR_DATA_DIR=/tmp/storymirror-ci-data .venv/bin/pytest --cov=backend --cov-report=term-missing --cov-fail-under=50
+    - .venv/bin/pytest --cov=backend --cov-report=term-missing --cov-fail-under=50
 
 security_bandit:
+  extends: .python_job
   stage: security
-  image: python:3.11-slim
   script:
-    - python3 -m venv .venv
-    - .venv/bin/pip install -r requirements.txt
     - .venv/bin/bandit -r backend
 
 security_secrets:
+  extends: .python_git_job
   stage: security
-  image: python:3.11-slim
   script:
-    - apt-get update
-    - apt-get install -y git
-    - python3 -m venv .venv
-    - .venv/bin/pip install -r requirements.txt
     - .venv/bin/detect-secrets-hook --baseline .detect-secrets.baseline $(git ls-files)
 
 dependency_audit_backend:
+  extends: .python_job
   stage: security
-  image: python:3.11-slim
   script:
-    - python3 -m venv .venv
-    - .venv/bin/pip install -r requirements.txt
     - .venv/bin/pip-audit --cache-dir /tmp/storymirror-pip-audit-cache -r requirements.txt
 
 lint_frontend:
+  extends: .frontend_job
   stage: lint
-  image: node:22-bookworm
   script:
-    - cd frontend
-    - npm ci
     - npm run lint
 
 build_frontend:
+  extends: .frontend_job
   stage: test
-  image: node:22-bookworm
   script:
-    - cd frontend
-    - npm ci
     - npm run build
 
 audit_frontend:
+  extends: .frontend_job
   stage: security
-  image: node:22-bookworm
   script:
-    - cd frontend
-    - npm ci
     - npm audit --audit-level=high
 
 repo_compliance:
+  extends: .python_job
   stage: compliance
-  image: python:3.11-slim
   script:
-    - python3 scripts/check_repo_compliance.py
+    - .venv/bin/python scripts/check_repo_compliance.py
 
 pre_commit:
+  extends: .python_git_job
   stage: compliance
-  image: python:3.11-slim
   variables:
     PRE_COMMIT_HOME: /tmp/storymirror-pre-commit-cache
   script:
-    - apt-get update
-    - apt-get install -y git
-    - python3 -m venv .venv
-    - .venv/bin/pip install -r requirements.txt
     - .venv/bin/pre-commit run --all-files
 
 changelog_check:
@@ -132,7 +137,15 @@ changelog_check:
     name: orhunp/git-cliff:latest
     entrypoint: [""]
   script:
-    - git-cliff --config cliff.toml --unreleased --strip header
+    - |
+      if command -v git-cliff >/dev/null 2>&1; then
+        git-cliff --config cliff.toml --unreleased --strip header
+      elif command -v docker >/dev/null 2>&1; then
+        docker run --rm -v "$PWD:/repo" -w /repo orhunp/git-cliff:latest git-cliff --config cliff.toml --unreleased --strip header
+      else
+        echo "git-cliff is required for changelog automation"
+        exit 1
+      fi
 
 pages:
   stage: deploy
@@ -143,7 +156,7 @@ pages:
     - VITE_BASE_PATH=/storymirror/ npm run build
     - cd ..
     - rm -rf public
-    - mkdir public
+    - mkdir -p public
     - cp -r frontend/dist/. public/
   artifacts:
     paths:
@@ -151,5 +164,5 @@ pages:
   environment:
     name: production
     url: https://archishasingh.code.swecha.org/storymirror
-  only:
-    - main
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
