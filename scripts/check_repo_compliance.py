@@ -147,8 +147,17 @@ def check_required_files(root: Path) -> list[str]:
         root / "LICENSE",
         root / "CONTRIBUTING.md",
         root / "CHANGELOG.md",
+        root / "USER_MANUAL.md",
+        root / "AGENTS.md",
+        root / "SECURITY.md",
+        root / "CODE_OF_CONDUCT.md",
+        root / ".editorconfig",
+        root / ".env.example",
+        root / "Dockerfile",
+        root / ".dockerignore",
         root / ".gitlab-ci.yml",
         root / "requirements.txt",
+        root / "cliff.toml",
         root / "docs" / "WORK_DIVISION.md",
         root / "docs" / "SPEC.md",
         root / "docs" / "DEMO_SCRIPT.md",
@@ -158,6 +167,9 @@ def check_required_files(root: Path) -> list[str]:
         root / "docs" / "sample-story.txt",
         root / ".pre-commit-config.yaml",
         root / "frontend" / "package.json",
+        root / "specs" / "001-storymirror-mvp" / "spec.md",
+        root / "specs" / "001-storymirror-mvp" / "plan.md",
+        root / "specs" / "001-storymirror-mvp" / "tasks.md",
     ]
 
     for path in required:
@@ -209,6 +221,8 @@ def check_readme_positioning(root: Path) -> list[str]:
 def check_committed_env_files(root: Path) -> list[str]:
     failures: list[str] = []
     for path in iter_repo_files(root):
+        if path.name == ".env.example":
+            continue
         if path.name == ".env" or path.name.startswith(".env."):
             failures.append(
                 f"Committed environment file is not allowed: {path.relative_to(root)}"
@@ -248,18 +262,26 @@ def check_ci_pipeline(root: Path) -> list[str]:
 
     text = read_text(ci_path).lower()
     required_terms = [
+        "format",
+        "lint",
+        "type_check",
+        "test",
+        "coverage",
         "check_repo_compliance.py",
-        "check_markdown.py",
         "npm ci",
         "npm run lint",
         "npm run build",
         "ruff check",
-        "black --fast --check",
+        "black --check",
         "pytest",
         "bandit",
         "pip-audit",
         "npm audit",
         "pre-commit run --all-files",
+        "mypy backend",
+        "pytest --cov=backend",
+        "detect-secrets",
+        "git-cliff --config cliff.toml",
     ]
     failures = [
         f".gitlab-ci.yml is missing required command or job content: {term}"
@@ -270,6 +292,24 @@ def check_ci_pipeline(root: Path) -> list[str]:
         failures.append(".gitlab-ci.yml must not define manual-only validation jobs")
     if 'echo "pass"' in text or "echo 'pass'" in text or "exit 0" in text:
         failures.append(".gitlab-ci.yml must not use echo/pass stub commands")
+    return failures
+
+
+def check_pre_commit_config(root: Path) -> list[str]:
+    config_path = root / ".pre-commit-config.yaml"
+    if not config_path.is_file():
+        return [".pre-commit-config.yaml is missing"]
+
+    text = read_text(config_path).lower()
+    failures: list[str] = []
+    if "mypy" not in text:
+        failures.append(".pre-commit-config.yaml must include a mypy hook")
+    if "detect-secrets" not in text and "gitleaks" not in text:
+        failures.append(
+            ".pre-commit-config.yaml must include detect-secrets or gitleaks"
+        )
+    if "bandit" not in text:
+        failures.append(".pre-commit-config.yaml must include a bandit hook")
     return failures
 
 
@@ -291,6 +331,7 @@ def main() -> int:
     failures.extend(check_committed_env_files(root))
     failures.extend(check_committed_database_files(root))
     failures.extend(check_ci_pipeline(root))
+    failures.extend(check_pre_commit_config(root))
     failures.extend(
         scan_patterns(root, CLOUD_PATTERNS, "cloud API usage is disallowed")
     )

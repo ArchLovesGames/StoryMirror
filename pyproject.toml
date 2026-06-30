@@ -30,3 +30,20 @@ target-version = ["py38"]
 
 [tool.ruff]
 cache-dir = "/tmp/storymirror-ruff-cache"
+
+[tool.mypy]
+python_version = "3.11"
+cache_dir = "/tmp/storymirror-mypy-cache"
+ignore_missing_imports = true
+check_untyped_defs = true
+warn_unused_ignores = true
+warn_return_any = false
+no_implicit_optional = true
+exclude = "^(tests|frontend|\\.venv|data)/"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+cache_dir = "/tmp/storymirror-pytest-cache"
+
+[tool.coverage.run]
+data_file = "/tmp/storymirror-coverage"

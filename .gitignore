@@ -1,5 +1,8 @@
 node_modules/
 !.pre-commit-config.yaml
+!.detect-secrets.baseline
+!.dockerignore
+!.editorconfig
 frontend/node_modules/
 frontend/dist/
 .venv/
@@ -9,6 +12,7 @@ __pycache__/
 *.pyc
 .env
 .env.*
+!.env.example
 *.db
 data/*.db
 data/audio/

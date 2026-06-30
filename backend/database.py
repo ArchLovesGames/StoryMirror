@@ -11,6 +11,7 @@ from sqlalchemy import (
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 from datetime import datetime
+from typing import Optional, cast
 from .config import DATABASE_URL
 
 engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
@@ -18,7 +19,7 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
 
-class DraftDB(Base):
+class DraftDB(Base):  # type: ignore[valid-type,misc]
     __tablename__ = "drafts"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -28,7 +29,7 @@ class DraftDB(Base):
     updated_at = Column(DateTime, nullable=True)
 
 
-class FeedbackDB(Base):
+class FeedbackDB(Base):  # type: ignore[valid-type,misc]
     __tablename__ = "feedback"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -39,7 +40,7 @@ class FeedbackDB(Base):
     runtime = Column(String, default="Ollama CPU mode")
 
 
-class NarrationDB(Base):
+class NarrationDB(Base):  # type: ignore[valid-type,misc]
     __tablename__ = "narrations"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -50,7 +51,7 @@ class NarrationDB(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
 
-class MetricsDB(Base):
+class MetricsDB(Base):  # type: ignore[valid-type,misc]
     __tablename__ = "metrics"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -74,14 +75,14 @@ def get_db():
         db.close()
 
 
-def save_draft(story_text: str, title: str = None) -> int:
+def save_draft(story_text: str, title: Optional[str] = None) -> int:
     db = SessionLocal()
     try:
         draft = DraftDB(story_text=story_text, title=title)
         db.add(draft)
         db.commit()
         db.refresh(draft)
-        return draft.id
+        return cast(int, draft.id)
     finally:
         db.close()
 
@@ -100,7 +101,7 @@ def save_feedback(
         db.add(feedback)
         db.commit()
         db.refresh(feedback)
-        return feedback.id
+        return cast(int, feedback.id)
     finally:
         db.close()
 
@@ -119,7 +120,7 @@ def save_narration(
         db.add(narration)
         db.commit()
         db.refresh(narration)
-        return narration.id
+        return cast(int, narration.id)
     finally:
         db.close()
 
@@ -143,7 +144,7 @@ def save_metrics(
         db.add(metrics)
         db.commit()
         db.refresh(metrics)
-        return metrics.id
+        return cast(int, metrics.id)
     finally:
         db.close()
 

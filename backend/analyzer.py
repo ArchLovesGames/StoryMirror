@@ -1,5 +1,6 @@
 import json
 import re
+from typing import Any, cast
 
 import requests
 
@@ -75,7 +76,7 @@ Story:
 """
 
 
-def extract_json_from_response(response_text: str) -> dict | None:
+def extract_json_from_response(response_text: str) -> dict[str, Any] | None:
     try:
         return json.loads(response_text)
     except json.JSONDecodeError:
@@ -88,7 +89,7 @@ def extract_json_from_response(response_text: str) -> dict | None:
     return None
 
 
-def validate_feedback_json(data: dict) -> bool:
+def validate_feedback_json(data: dict[str, Any]) -> bool:
     required_fields = [
         "overall_impression",
         "reader_profile",
@@ -128,11 +129,11 @@ def validate_feedback_json(data: dict) -> bool:
     return True
 
 
-def normalize_feedback_json(data: dict) -> dict:
+def normalize_feedback_json(data: dict[str, Any]) -> dict[str, Any]:
     normalized = dict(data)
     normalized.setdefault("reader_profile", "general_reader")
 
-    list_defaults = {
+    list_defaults: dict[str, dict[str, Any]] = {
         "confusing_sections": {"text": "", "reason": "", "confidence": 0.6},
         "slow_sections": {"paragraph": 1, "reason": "", "confidence": 0.6},
         "emotional_peaks": {
@@ -151,9 +152,13 @@ def normalize_feedback_json(data: dict) -> dict:
         if not isinstance(items, list):
             items = []
 
-        normalized[field] = [
-            {**defaults, **item} for item in items if isinstance(item, dict)
-        ]
+        normalized_items: list[dict[str, Any]] = []
+        for item in items:
+            if isinstance(item, dict):
+                normalized_item = defaults.copy()
+                normalized_item.update(cast(dict[str, Any], item))
+                normalized_items.append(normalized_item)
+        normalized[field] = normalized_items
 
     try:
         confidence = float(normalized.get("confidence_overall", 0.7))
@@ -186,7 +191,7 @@ def get_fallback_feedback() -> StoryFeedback:
     )
 
 
-def request_ollama_analysis(story_text: str) -> dict:
+def request_ollama_analysis(story_text: str) -> dict[str, Any]:
     request_options = {
         "temperature": 0.2,
         "top_p": 0.9,
@@ -204,11 +209,11 @@ def request_ollama_analysis(story_text: str) -> dict:
 
     response = requests.post(
         f"{OLLAMA_BASE_URL}/api/generate",
-        json=payload,
+        json=cast(Any, payload),
         timeout=120,
     )
     response.raise_for_status()
-    return response.json()
+    return cast(dict[str, Any], response.json())
 
 
 def analyze_story(story_text: str) -> StoryFeedback:

@@ -20,9 +20,12 @@ source .venv/bin/activate
 pip install -r requirements.txt
 black --check backend tests
 ruff check backend tests
+mypy backend
 pytest
+pytest --cov=backend --cov-report=term-missing --cov-fail-under=50
 bandit -r backend
-pip-audit --cache-dir /tmp/storymirror-pip-audit-cache -r requirements.txt
+detect-secrets scan --baseline .detect-secrets.baseline
+pip-audit
 ```
 
 ## Repository
@@ -31,6 +34,7 @@ pip-audit --cache-dir /tmp/storymirror-pip-audit-cache -r requirements.txt
 python scripts/check_repo_compliance.py
 python scripts/check_markdown.py
 pre-commit run --all-files
+git-cliff --config cliff.toml --unreleased --strip header
 ```
 
 If the local machine cannot write to the default pre-commit cache path, run:
@@ -41,7 +45,17 @@ PRE_COMMIT_HOME=/tmp/storymirror-pre-commit-cache pre-commit run --all-files
 
 ## Type Checking
 
-Mypy is not counted as a required Phase 3 check yet because the current backend needs a focused typing pass before a strict type-check would be useful. Add a real `mypy` configuration and CI job only after annotating the backend interfaces and resolving third-party typing gaps.
+Mypy is a real Phase 3 check:
+
+```bash
+mypy backend
+```
+
+Coverage is also enforced with a non-zero threshold:
+
+```bash
+pytest --cov=backend --cov-report=term-missing --cov-fail-under=50
+```
 
 ## Local GitLab Runner
 
@@ -50,17 +64,19 @@ Run individual jobs with the shell executor:
 ```bash
 gitlab-runner exec shell repo_compliance
 gitlab-runner exec shell pre_commit
+gitlab-runner exec shell changelog_check
 gitlab-runner exec shell frontend_lint
-gitlab-runner exec shell frontend_build
-gitlab-runner exec shell frontend_dependency_audit
+gitlab-runner exec shell build_frontend
+gitlab-runner exec shell audit_frontend
 gitlab-runner exec shell backend_install
-gitlab-runner exec shell backend_format
-gitlab-runner exec shell backend_lint
-gitlab-runner exec shell backend_tests
-gitlab-runner exec shell backend_security
-gitlab-runner exec shell backend_dependency_audit
-gitlab-runner exec shell documentation_audit
-gitlab-runner exec shell license_audit
+gitlab-runner exec shell format_backend
+gitlab-runner exec shell lint_backend
+gitlab-runner exec shell type_check_backend
+gitlab-runner exec shell test_backend
+gitlab-runner exec shell coverage_backend
+gitlab-runner exec shell security_bandit
+gitlab-runner exec shell security_secrets
+gitlab-runner exec shell dependency_audit_backend
 ```
 
 ## Local MVP Smoke Test

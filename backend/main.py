@@ -2,6 +2,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 import json
+from typing import Any
 
 from .config import FRONTEND_ORIGINS, AUDIO_DIR
 from .schemas import (
@@ -39,7 +40,7 @@ app.add_middleware(
 
 metrics_collector = MetricsCollector()
 
-latest_metrics = {
+latest_metrics: dict[str, Any] = {
     "last_inference_time_seconds": 0,
     "last_tts_time_seconds": 0,
     "cpu_usage_percent": 0,
@@ -127,7 +128,18 @@ async def tts_endpoint(input_data: TTSInput):
 
 @app.get("/metrics", response_model=MetricsResponse)
 async def metrics_endpoint():
-    return MetricsResponse(**latest_metrics)
+    return MetricsResponse(
+        last_inference_time_seconds=float(
+            latest_metrics["last_inference_time_seconds"]
+        ),
+        last_tts_time_seconds=float(latest_metrics["last_tts_time_seconds"]),
+        cpu_usage_percent=float(latest_metrics["cpu_usage_percent"]),
+        memory_usage_mb=float(latest_metrics["memory_usage_mb"]),
+        offline_mode=bool(latest_metrics["offline_mode"]),
+        cpu_only=bool(latest_metrics["cpu_only"]),
+        model=str(latest_metrics["model"]),
+        runtime=str(latest_metrics["runtime"]),
+    )
 
 
 @app.get("/audio/{filename}")

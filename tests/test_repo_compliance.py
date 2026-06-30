@@ -29,16 +29,22 @@ def write_clean_repo(root: Path) -> None:
     )
     (root / "CONTRIBUTING.md").write_text("# Contributing\n", encoding="utf-8")
     (root / "CHANGELOG.md").write_text("# Changelog\n", encoding="utf-8")
+    (root / "USER_MANUAL.md").write_text("# User Manual\n", encoding="utf-8")
+    (root / "AGENTS.md").write_text("# Agents\n", encoding="utf-8")
+    (root / "SECURITY.md").write_text("# Security\n", encoding="utf-8")
+    (root / "CODE_OF_CONDUCT.md").write_text("# Code of Conduct\n", encoding="utf-8")
+    (root / ".editorconfig").write_text("root = true\n", encoding="utf-8")
+    (root / ".env.example").write_text("OLLAMA_MODEL=qwen2.5:1.5b\n", encoding="utf-8")
+    (root / "Dockerfile").write_text("FROM python:3.11-slim\n", encoding="utf-8")
+    (root / ".dockerignore").write_text(".venv/\n", encoding="utf-8")
+    (root / "cliff.toml").write_text("[git]\n", encoding="utf-8")
     (root / ".gitlab-ci.yml").write_text(
         "\n".join(
             [
-                "stages: [validate, frontend, backend, security, compliance]",
+                "stages: [format, lint, type_check, test, coverage, security, compliance]",
                 "repo_compliance:",
                 "  script:",
                 "    - python3 scripts/check_repo_compliance.py",
-                "markdown_audit:",
-                "  script:",
-                "    - python3 scripts/check_markdown.py",
                 "frontend_install:",
                 "  script:",
                 "    - cd frontend",
@@ -63,22 +69,34 @@ def write_clean_repo(root: Path) -> None:
                 "    - ruff check backend tests",
                 "backend_format:",
                 "  script:",
-                "    - black --fast --check backend tests scripts",
+                "    - black --check backend tests scripts",
+                "type_check_backend:",
+                "  script:",
+                "    - mypy backend",
                 "backend_tests:",
                 "  script:",
                 "    - pytest tests",
+                "coverage_backend:",
+                "  script:",
+                "    - pytest --cov=backend",
                 "backend_schema_test:",
                 "  script:",
                 "    - pytest tests/test_analyze_schema.py",
                 "backend_security:",
                 "  script:",
                 "    - bandit -r backend",
+                "security_secrets:",
+                "  script:",
+                "    - detect-secrets scan --baseline .detect-secrets.baseline",
                 "backend_dependency_audit:",
                 "  script:",
                 "    - pip-audit -r requirements.txt",
                 "pre_commit:",
                 "  script:",
                 "    - pre-commit run --all-files",
+                "changelog_check:",
+                "  script:",
+                "    - git-cliff --config cliff.toml --unreleased --strip header",
             ]
         ),
         encoding="utf-8",
@@ -110,8 +128,18 @@ def write_clean_repo(root: Path) -> None:
         "The rain sounded like old memories returning.\n", encoding="utf-8"
     )
     (root / ".pre-commit-config.yaml").write_text(
-        "repos: []\n",
+        "repos:\n  - repo: local\n    hooks:\n      - id: mypy\n      - id: detect-secrets\n      - id: bandit\n",
         encoding="utf-8",
+    )
+    (root / "specs" / "001-storymirror-mvp").mkdir(parents=True, exist_ok=True)
+    (root / "specs" / "001-storymirror-mvp" / "spec.md").write_text(
+        "# Spec\n", encoding="utf-8"
+    )
+    (root / "specs" / "001-storymirror-mvp" / "plan.md").write_text(
+        "# Plan\n", encoding="utf-8"
+    )
+    (root / "specs" / "001-storymirror-mvp" / "tasks.md").write_text(
+        "# Tasks\n", encoding="utf-8"
     )
 
 

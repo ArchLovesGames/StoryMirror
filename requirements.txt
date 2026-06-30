@@ -15,3 +15,6 @@ black
 bandit
 pip-audit
 pre-commit
+mypy
+pytest-cov
+detect-secrets

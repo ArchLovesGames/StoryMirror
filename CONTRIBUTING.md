@@ -58,8 +58,11 @@ cd ..
 source .venv/bin/activate
 black --check backend tests scripts
 ruff check backend tests scripts
+mypy backend
 STORYMIRROR_DATA_DIR=/tmp/storymirror-test-data pytest tests
+pytest --cov=backend --cov-report=term-missing --cov-fail-under=50
 bandit -r backend
+detect-secrets scan --baseline .detect-secrets.baseline
 pip-audit --cache-dir /tmp/storymirror-pip-audit-cache -r requirements.txt
 ```
 

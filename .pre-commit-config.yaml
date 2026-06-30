@@ -22,3 +22,25 @@ repos:
     hooks:
       - id: ruff
         files: ^(backend|tests|scripts)/.*\.py$
+
+  - repo: local
+    hooks:
+      - id: mypy-backend
+        name: mypy backend
+        entry: .venv/bin/mypy backend
+        language: system
+        pass_filenames: false
+        files: ^backend/.*\.py$
+
+      - id: bandit-backend
+        name: bandit backend
+        entry: .venv/bin/bandit -r backend
+        language: system
+        pass_filenames: false
+        files: ^backend/.*\.py$
+
+      - id: detect-secrets
+        name: detect secrets
+        entry: .venv/bin/detect-secrets-hook --baseline .detect-secrets.baseline
+        language: system
+        pass_filenames: true
