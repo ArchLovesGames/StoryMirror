@@ -40,6 +40,9 @@ default:
 .frontend_job:
   image: node:22-bookworm
   before_script:
+    - export PATH="/opt/homebrew/opt/node@22/bin:$PATH"
+    - node -v
+    - node -e "const v=process.versions.node.split('.').map(Number); if (v[0] < 22 && !(v[0] === 20 && v[1] >= 19)) { console.error('Node 20.19+ or 22.12+ required, found ' + process.version); process.exit(1); }"
     - cd frontend
     - npm ci
 
@@ -153,6 +156,9 @@ pages:
   stage: deploy
   image: node:22-bookworm
   script:
+    - export PATH="/opt/homebrew/opt/node@22/bin:$PATH"
+    - node -v
+    - node -e "const v=process.versions.node.split('.').map(Number); if (v[0] < 22 && !(v[0] === 20 && v[1] >= 19)) { console.error('Node 20.19+ or 22.12+ required, found ' + process.version); process.exit(1); }"
     - cd frontend
     - npm ci
     - VITE_BASE_PATH=/storymirror/ npm run build

@@ -3,6 +3,7 @@ node_modules/
 !.detect-secrets.baseline
 !.dockerignore
 !.editorconfig
+!.nvmrc
 frontend/node_modules/
 frontend/dist/
 .venv/
