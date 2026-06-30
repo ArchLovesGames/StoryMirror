@@ -1,5 +1,22 @@
 # GitLab Submission Steps
 
+## Copy-Ready Deployment Details
+
+```text
+Application type: Web application
+Live application URL: https://archishasingh.code.swecha.org/storymirror
+GitLab Environment name: production
+GitLab Environment URL: https://archishasingh.code.swecha.org/storymirror
+Deployment method: GitLab Pages
+Project description: Offline-first, CPU-first AI reader companion that narrates and analyzes stories locally using Ollama and structured feedback JSON.
+```
+
+Submission note:
+
+```text
+StoryMirror is submitted as a web application. The deployed public frontend is a PWA shell. Full local AI analysis runs on the reviewer laptop with Ollama CPU mode, qwen2.5:1.5b, and the local FastAPI backend. No cloud AI APIs or GPU/CUDA dependencies are used.
+```
+
 1. Set the GitLab project description:
 
    ```text

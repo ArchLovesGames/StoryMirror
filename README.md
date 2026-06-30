@@ -38,6 +38,17 @@ StoryMirror is submitted as a web application.
 - Environment URL location: `Operate -> Environments`
 - Deployment target: GitLab Pages static frontend/PWA
 
+Copy-ready deployment details:
+
+```text
+Application type: Web application
+Live application URL: https://archishasingh.code.swecha.org/storymirror
+GitLab Environment name: production
+GitLab Environment URL: https://archishasingh.code.swecha.org/storymirror
+Deployment method: GitLab Pages
+Project description: Offline-first, CPU-first AI reader companion that narrates and analyzes stories locally using Ollama and structured feedback JSON.
+```
+
 The deployed public frontend is the web app shell. It can load as a basic PWA after the first visit and shows frontend, backend, and Local AI connection status. For full local AI inference, reviewers should run the backend and Ollama locally because StoryMirror uses CPU-first/offline inference and no cloud AI APIs.
 
 Run Ollama in CPU mode:

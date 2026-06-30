@@ -12,6 +12,25 @@ https://archishasingh.code.swecha.org/storymirror
 
 If GitLab assigns a different Pages path, update the `pages` job environment URL in `.gitlab-ci.yml` and use the actual URL in the hackathon submission.
 
+## Deployment Details To Paste
+
+Use these values for the Phase 2 web application submission and GitLab Environment:
+
+```text
+Application type: Web application
+Live application URL: https://archishasingh.code.swecha.org/storymirror
+GitLab Environment name: production
+GitLab Environment URL: https://archishasingh.code.swecha.org/storymirror
+Deployment method: GitLab Pages
+Project description: Offline-first, CPU-first AI reader companion that narrates and analyzes stories locally using Ollama and structured feedback JSON.
+```
+
+Reviewer note:
+
+```text
+The public URL loads the StoryMirror React/Vite PWA shell. For full Local AI mode, run Ollama CPU mode and the FastAPI backend locally; StoryMirror does not use cloud AI APIs and is designed for Wi-Fi-off demos after setup.
+```
+
 ## GitLab Pages Flow
 
 The `pages` CI job:
