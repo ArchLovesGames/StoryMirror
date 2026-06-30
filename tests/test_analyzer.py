@@ -45,7 +45,7 @@ def test_analyze_story_uses_valid_ollama_json(monkeypatch):
     )
 
     feedback = analyze_story("A short story")
-    assert feedback.source == "ollama"
+    assert feedback.source == "local_ai"
     assert feedback.overall_impression == "The story feels focused and steady."
     assert feedback.confidence_overall == 0.91
 

@@ -3,7 +3,7 @@ stages:
   - frontend
   - backend
   - security
-  - audit
+  - compliance
 
 default:
   interruptible: true
@@ -19,6 +19,16 @@ markdown_audit:
   image: python:3.14-slim
   script:
     - python3 scripts/check_markdown.py
+
+pre_commit:
+  stage: validate
+  image: python:3.14-slim
+  variables:
+    PRE_COMMIT_HOME: /tmp/storymirror-pre-commit-cache
+  script:
+    - python3 -m venv .venv
+    - .venv/bin/pip install -r requirements.txt
+    - .venv/bin/pre-commit run --all-files
 
 frontend_install:
   stage: frontend
@@ -107,22 +117,14 @@ backend_dependency_audit:
     - .venv/bin/pip-audit --cache-dir /tmp/storymirror-pip-audit-cache -r requirements.txt
 
 documentation_audit:
-  stage: audit
+  stage: compliance
   image: python:3.14-slim
   script:
     - python3 scripts/check_markdown.py
     - python3 scripts/check_repo_compliance.py
 
 license_audit:
-  stage: audit
+  stage: compliance
   image: python:3.14-slim
   script:
-    - python3 - <<'PY'
-from pathlib import Path
-
-license_text = Path("LICENSE").read_text(encoding="utf-8").lower()
-readme_text = Path("README.md").read_text(encoding="utf-8").lower()
-assert "agpl" in license_text
-assert "agpl-3.0" in readme_text
-print("License audit passed.")
-PY
+    - python3 -c "from pathlib import Path; license_text = Path('LICENSE').read_text(encoding='utf-8').lower(); readme_text = Path('README.md').read_text(encoding='utf-8').lower(); assert 'agpl' in license_text; assert 'agpl-3.0' in readme_text; print('License audit passed.')"

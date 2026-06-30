@@ -14,3 +14,4 @@ ruff
 black
 bandit
 pip-audit
+pre-commit

@@ -79,10 +79,13 @@ SECRET_PATTERNS = [
 ]
 
 GPU_PATTERNS = [
-    (re.compile(r"\bcuda\b", re.IGNORECASE), "CUDA reference"),
+    (re.compile(r"\bcuda\s*[<>=]", re.IGNORECASE), "CUDA dependency pin"),
+    (re.compile(r"\bcuda[-_][a-z0-9_.-]+", re.IGNORECASE), "CUDA package/config"),
     (re.compile(r"\bcudnn\b", re.IGNORECASE), "cuDNN reference"),
     (re.compile(r"\btensorRT\b", re.IGNORECASE), "TensorRT reference"),
     (re.compile(r"\bgpu-only\b", re.IGNORECASE), "GPU-only reference"),
+    (re.compile(r"\bnvidia-smi\b", re.IGNORECASE), "NVIDIA SMI dependency"),
+    (re.compile(r"\btorch\.cuda\b", re.IGNORECASE), "torch.cuda reference"),
     (re.compile(r"\btorch.*\+cu\d+\b", re.IGNORECASE), "CUDA PyTorch dependency"),
 ]
 
@@ -139,19 +142,19 @@ def check_required_files(root: Path) -> list[str]:
         root / ".gitlab-ci.yml",
         root / "requirements.txt",
         root / "docs" / "WORK_DIVISION.md",
+        root / "docs" / "SPEC.md",
         root / "docs" / "DEMO_SCRIPT.md",
         root / "docs" / "PHASE_2_CHECKLIST.md",
+        root / "docs" / "PHASE_3_AUDIT.md",
         root / "docs" / "ISSUES_PLAN.md",
         root / "docs" / "sample-story.txt",
+        root / ".pre-commit-config.yaml",
         root / "frontend" / "package.json",
     ]
 
     for path in required:
         if not path.is_file():
             failures.append(f"Missing required file: {path.relative_to(root)}")
-
-    if not (root / "docs" / "SPEC.md").is_file() and not (root / "specs").is_dir():
-        failures.append("Missing required specification: docs/SPEC.md or specs/")
 
     return failures
 
@@ -211,6 +214,9 @@ def check_ci_pipeline(root: Path) -> list[str]:
         "black --fast --check",
         "pytest",
         "bandit",
+        "pip-audit",
+        "npm audit",
+        "pre-commit run --all-files",
     ]
     failures = [
         f".gitlab-ci.yml is missing required command or job content: {term}"

@@ -32,7 +32,7 @@ def write_clean_repo(root: Path) -> None:
     (root / ".gitlab-ci.yml").write_text(
         "\n".join(
             [
-                "stages: [validate, frontend, backend, security, audit]",
+                "stages: [validate, frontend, backend, security, compliance]",
                 "repo_compliance:",
                 "  script:",
                 "    - python3 scripts/check_repo_compliance.py",
@@ -76,6 +76,9 @@ def write_clean_repo(root: Path) -> None:
                 "backend_dependency_audit:",
                 "  script:",
                 "    - pip-audit -r requirements.txt",
+                "pre_commit:",
+                "  script:",
+                "    - pre-commit run --all-files",
             ]
         ),
         encoding="utf-8",
@@ -97,11 +100,18 @@ def write_clean_repo(root: Path) -> None:
     (root / "docs" / "PHASE_2_CHECKLIST.md").write_text(
         "# Phase 2 MVP Checklist\n", encoding="utf-8"
     )
+    (root / "docs" / "PHASE_3_AUDIT.md").write_text(
+        "# Phase 3 Audit Commands\n", encoding="utf-8"
+    )
     (root / "docs" / "ISSUES_PLAN.md").write_text(
         "# Phase 3 Issues Plan\n", encoding="utf-8"
     )
     (root / "docs" / "sample-story.txt").write_text(
         "The rain sounded like old memories returning.\n", encoding="utf-8"
+    )
+    (root / ".pre-commit-config.yaml").write_text(
+        "repos: []\n",
+        encoding="utf-8",
     )
 
 
