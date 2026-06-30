@@ -24,7 +24,8 @@ def test_extract_json_from_response_handles_wrapped_json():
 
 
 def test_analyze_story_uses_valid_ollama_json(monkeypatch):
-    response_payload = {"response": """
+    response_payload = {
+        "response": """
         {
           "overall_impression": "The story feels focused and steady.",
           "reader_profile": "general_reader",
@@ -37,7 +38,8 @@ def test_analyze_story_uses_valid_ollama_json(monkeypatch):
           "summary": "The story is clear and concise.",
           "confidence_overall": 0.91
         }
-        """}
+        """
+    }
 
     monkeypatch.setattr(
         "backend.analyzer.requests.post",
