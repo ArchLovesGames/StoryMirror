@@ -33,7 +33,7 @@ Pull the CPU-friendly model:
 ollama pull qwen2.5:1.5b
 ```
 
-StoryMirror expects Ollama at `http://127.0.0.1:11434` or `http://localhost:11434`.
+For the hackathon demo, StoryMirror expects Ollama at `http://127.0.0.1:11435` when `OLLAMA_BASE_URL=http://127.0.0.1:11435` is exported for the backend.
 
 ## Start StoryMirror
 
@@ -84,3 +84,42 @@ No cloud API is required for the demo after setup.
 - If the model is missing, run `ollama pull qwen2.5:1.5b`.
 - If the frontend cannot connect, confirm the backend is running on `http://localhost:8000`.
 - If metrics are empty, run an analysis once and refresh `http://localhost:8000/metrics`.
+
+## Reviewer Instructions
+
+Open the live deployed web app:
+
+```text
+https://archishasingh.code.swecha.org/storymirror
+```
+
+Install the PWA if the browser offers the install option. After first load, the frontend shell can reopen offline from the service worker cache.
+
+For full Local AI mode, run Ollama and the backend on the reviewer laptop:
+
+```bash
+OLLAMA_HOST=127.0.0.1:11435 OLLAMA_LLM_LIBRARY=cpu OLLAMA_NO_CLOUD=1 ollama serve
+ollama pull qwen2.5:1.5b
+```
+
+```bash
+source .venv/bin/activate
+export OLLAMA_BASE_URL=http://127.0.0.1:11435
+export OLLAMA_MODEL=qwen2.5:1.5b
+python -m uvicorn backend.main:app --reload
+```
+
+Verify no cloud APIs are used by checking the README, `.env.example`, backend configuration, and repository compliance script. StoryMirror routes analysis through the local FastAPI backend and Ollama CPU mode.
+
+To test with Wi-Fi off:
+
+1. Load the public PWA or local frontend once.
+2. Start Ollama and backend locally.
+3. Turn Wi-Fi off.
+4. Paste or upload a `.txt` story.
+5. Click `Analyze Story`.
+6. Confirm `Local AI mode` appears when the backend returns valid local feedback.
+7. Click `Read Story` and confirm narration status.
+8. Check the Metrics panel.
+
+`Local AI mode` means the frontend received valid structured feedback from the local backend. `Mock/Fallback mode` means the backend request failed, the backend returned an error, or the response did not contain the required feedback fields.

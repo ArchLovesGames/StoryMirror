@@ -1,4 +1,5 @@
-const API_BASE_URL = 'http://localhost:8000'
+export const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000'
 
 async function requestJson(path, options = {}) {
   const { headers, ...requestOptions } = options
@@ -50,4 +51,8 @@ export async function generateNarration(storyText) {
 
 export async function getMetrics() {
   return requestJson('/metrics')
+}
+
+export async function getHealth() {
+  return requestJson('/health')
 }

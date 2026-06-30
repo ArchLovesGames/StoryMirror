@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import './App.css'
-import { analyzeStory, generateNarration, getMetrics } from './api'
+import { analyzeStory, generateNarration, getHealth, getMetrics } from './api'
 import { mockFeedback } from './mockFeedback'
 
 const fallbackMetrics = {
@@ -125,6 +125,15 @@ function ModeBadge({ mode }) {
       : 'Mock mode: sample feedback shown until backend local AI is connected.'
 
   return <p className={`mode-badge ${mode}`}>{message}</p>
+}
+
+function StatusPill({ label, isConnected, connectedText, disconnectedText }) {
+  return (
+    <div className={`status-pill ${isConnected ? 'connected' : 'disconnected'}`}>
+      <span>{label}</span>
+      <strong>{isConnected ? connectedText : disconnectedText}</strong>
+    </div>
+  )
 }
 
 function hasRequiredFeedbackFields(feedback) {
@@ -275,36 +284,77 @@ function App() {
   )
   const [feedbackMode, setFeedbackMode] = useState('')
   const [runtimeMetrics, setRuntimeMetrics] = useState(fallbackMetrics)
+  const [connectionStatus, setConnectionStatus] = useState({
+    frontendOnline:
+      typeof navigator === 'undefined' ? true : Boolean(navigator.onLine),
+    backendConnected: false,
+    localAiConnected: false,
+  })
 
   const refreshMetrics = async () => {
     try {
       const backendMetrics = await getMetrics()
       setRuntimeMetrics({ ...backendMetrics, source: 'backend' })
+      setConnectionStatus((current) => ({
+        ...current,
+        backendConnected: true,
+        localAiConnected:
+          Boolean(backendMetrics.offline_mode) && Boolean(backendMetrics.cpu_only),
+      }))
     } catch {
       setRuntimeMetrics(fallbackMetrics)
+      setConnectionStatus((current) => ({
+        ...current,
+        backendConnected: false,
+        localAiConnected: false,
+      }))
     }
   }
 
   useEffect(() => {
     let isMounted = true
 
-    async function loadInitialMetrics() {
+    async function checkConnections() {
+      const frontendOnline =
+        typeof navigator === 'undefined' ? true : Boolean(navigator.onLine)
+
       try {
-        const backendMetrics = await getMetrics()
+        const [health, backendMetrics] = await Promise.all([
+          getHealth(),
+          getMetrics(),
+        ])
+
         if (isMounted) {
           setRuntimeMetrics({ ...backendMetrics, source: 'backend' })
+          setConnectionStatus({
+            frontendOnline,
+            backendConnected: health.status === 'ok',
+            localAiConnected:
+              health.status === 'ok' &&
+              Boolean(backendMetrics.offline_mode) &&
+              Boolean(backendMetrics.cpu_only),
+          })
         }
       } catch {
         if (isMounted) {
           setRuntimeMetrics(fallbackMetrics)
+          setConnectionStatus({
+            frontendOnline,
+            backendConnected: false,
+            localAiConnected: false,
+          })
         }
       }
     }
 
-    loadInitialMetrics()
+    checkConnections()
+    window.addEventListener('online', checkConnections)
+    window.addEventListener('offline', checkConnections)
 
     return () => {
       isMounted = false
+      window.removeEventListener('online', checkConnections)
+      window.removeEventListener('offline', checkConnections)
     }
   }, [])
 
@@ -422,6 +472,36 @@ function App() {
           Offline CPU-first AI reader companion for writers
         </p>
       </header>
+
+      <section className="panel status-panel" aria-labelledby="status-title">
+        <div className="section-heading">
+          <h2 id="status-title">Runtime Status</h2>
+          <p>
+            The public web app shell can load as a PWA; full Local AI mode needs
+            the local backend and Ollama running on this laptop.
+          </p>
+        </div>
+        <div className="status-grid">
+          <StatusPill
+            label="Frontend"
+            isConnected={connectionStatus.frontendOnline}
+            connectedText="Online"
+            disconnectedText="Offline"
+          />
+          <StatusPill
+            label="Backend"
+            isConnected={connectionStatus.backendConnected}
+            connectedText="Connected"
+            disconnectedText="Disconnected"
+          />
+          <StatusPill
+            label="Local AI"
+            isConnected={connectionStatus.localAiConnected}
+            connectedText="Connected"
+            disconnectedText="Disconnected"
+          />
+        </div>
+      </section>
 
       <section className="panel story-input" aria-labelledby="story-input-title">
         <div className="section-heading">

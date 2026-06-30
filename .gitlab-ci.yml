@@ -6,6 +6,7 @@ stages:
   - coverage
   - security
   - compliance
+  - deploy
 
 default:
   interruptible: true
@@ -132,3 +133,23 @@ changelog_check:
     entrypoint: [""]
   script:
     - git-cliff --config cliff.toml --unreleased --strip header
+
+pages:
+  stage: deploy
+  image: node:22-bookworm
+  script:
+    - cd frontend
+    - npm ci
+    - VITE_BASE_PATH=/storymirror/ npm run build
+    - cd ..
+    - rm -rf public
+    - mkdir public
+    - cp -r frontend/dist/. public/
+  artifacts:
+    paths:
+      - public
+  environment:
+    name: production
+    url: https://archishasingh.code.swecha.org/storymirror
+  only:
+    - main

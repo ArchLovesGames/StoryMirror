@@ -163,6 +163,9 @@ def check_required_files(root: Path) -> list[str]:
         root / "docs" / "DEMO_SCRIPT.md",
         root / "docs" / "PHASE_2_CHECKLIST.md",
         root / "docs" / "PHASE_3_AUDIT.md",
+        root / "docs" / "PHASE_COMPLETION_CHECKLIST.md",
+        root / "docs" / "WEB_DEPLOYMENT.md",
+        root / "docs" / "GITLAB_SUBMISSION_STEPS.md",
         root / "docs" / "ISSUES_PLAN.md",
         root / "docs" / "sample-story.txt",
         root / ".pre-commit-config.yaml",
@@ -267,10 +270,12 @@ def check_ci_pipeline(root: Path) -> list[str]:
         "type_check",
         "test",
         "coverage",
+        "deploy",
         "check_repo_compliance.py",
         "npm ci",
         "npm run lint",
         "npm run build",
+        "vite_base_path=/storymirror/",
         "ruff check",
         "black --check",
         "pytest",
@@ -282,6 +287,10 @@ def check_ci_pipeline(root: Path) -> list[str]:
         "pytest --cov=backend",
         "detect-secrets",
         "git-cliff --config cliff.toml",
+        "pages:",
+        "artifacts:",
+        "environment:",
+        "production",
     ]
     failures = [
         f".gitlab-ci.yml is missing required command or job content: {term}"

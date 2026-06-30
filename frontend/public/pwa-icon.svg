@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">StoryMirror icon</title>
+  <desc id="desc">A book and mirror mark for the StoryMirror app.</desc>
+  <rect width="512" height="512" rx="96" fill="#203c37"/>
+  <path d="M142 118h136c52 0 92 40 92 92v184H222c-44 0-80-36-80-80V118Z" fill="#f6f7f4"/>
+  <path d="M178 158v154c0 24 20 44 44 44h108V210c0-30-22-52-52-52H178Z" fill="#edf6f2"/>
+  <path d="M214 214h80M214 258h72M214 302h54" stroke="#2f6f62" stroke-width="22" stroke-linecap="round"/>
+  <circle cx="350" cy="154" r="46" fill="#f7c873"/>
+</svg>

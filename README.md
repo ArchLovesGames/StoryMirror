@@ -29,6 +29,61 @@ https://code.swecha.org/archishasingh/storymirror
 
 ---
 
+## Phase 2 Web App Submission
+
+StoryMirror is submitted as a web application.
+
+- Live URL: `https://archishasingh.code.swecha.org/storymirror`
+- GitLab Environment: `production`
+- Environment URL location: `Operate -> Environments`
+- Deployment target: GitLab Pages static frontend/PWA
+
+The deployed public frontend is the web app shell. It can load as a basic PWA after the first visit and shows frontend, backend, and Local AI connection status. For full local AI inference, reviewers should run the backend and Ollama locally because StoryMirror uses CPU-first/offline inference and no cloud AI APIs.
+
+Run Ollama in CPU mode:
+
+```bash
+OLLAMA_HOST=127.0.0.1:11435 OLLAMA_LLM_LIBRARY=cpu OLLAMA_NO_CLOUD=1 ollama serve
+ollama pull qwen2.5:1.5b
+```
+
+Run the backend:
+
+```bash
+cd storymirror
+source .venv/bin/activate
+export OLLAMA_BASE_URL=http://127.0.0.1:11435
+export OLLAMA_MODEL=qwen2.5:1.5b
+python -m uvicorn backend.main:app --reload
+```
+
+Run the frontend locally:
+
+```bash
+cd frontend
+npm install
+npm run dev -- --port 5173
+```
+
+Offline demo:
+
+```text
+1. Load/install the PWA once.
+2. Start Ollama locally.
+3. Start backend locally.
+4. Start/open frontend.
+5. Turn off Wi-Fi.
+6. Paste/upload a story.
+7. Run Analyze Story.
+8. Confirm Local AI mode.
+9. Run narration.
+10. Show metrics.
+```
+
+No APK or CLI binary is required because StoryMirror is submitted as a web application.
+
+---
+
 ## Project Goal
 
 The goal of StoryMirror is to help writers see their story from the outside.
@@ -488,10 +543,12 @@ StoryMirror does not require cloud credentials.
 Optional local `.env` configuration:
 
 ```env
+OLLAMA_BASE_URL=http://127.0.0.1:11435
 OLLAMA_MODEL=qwen2.5:1.5b
-BACKEND_URL=http://localhost:8000
-DATABASE_URL=./data/storymirror.db
 OFFLINE_MODE=true
+CPU_ONLY=true
+DATABASE_URL=sqlite:///./data/storymirror.db
+VITE_API_BASE_URL=http://localhost:8000
 ```
 
 No cloud credential is required.

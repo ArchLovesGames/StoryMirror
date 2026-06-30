@@ -41,7 +41,7 @@ def write_clean_repo(root: Path) -> None:
     (root / ".gitlab-ci.yml").write_text(
         "\n".join(
             [
-                "stages: [format, lint, type_check, test, coverage, security, compliance]",
+                "stages: [format, lint, type_check, test, coverage, security, compliance, deploy]",
                 "repo_compliance:",
                 "  script:",
                 "    - python3 scripts/check_repo_compliance.py",
@@ -97,6 +97,21 @@ def write_clean_repo(root: Path) -> None:
                 "changelog_check:",
                 "  script:",
                 "    - git-cliff --config cliff.toml --unreleased --strip header",
+                "pages:",
+                "  stage: deploy",
+                "  script:",
+                "    - cd frontend",
+                "    - npm ci",
+                "    - VITE_BASE_PATH=/storymirror/ npm run build",
+                "    - cd ..",
+                "    - mkdir public",
+                "    - cp -r frontend/dist/. public/",
+                "  artifacts:",
+                "    paths:",
+                "      - public",
+                "  environment:",
+                "    name: production",
+                "    url: https://archishasingh.code.swecha.org/storymirror",
             ]
         ),
         encoding="utf-8",
@@ -120,6 +135,15 @@ def write_clean_repo(root: Path) -> None:
     )
     (root / "docs" / "PHASE_3_AUDIT.md").write_text(
         "# Phase 3 Audit Commands\n", encoding="utf-8"
+    )
+    (root / "docs" / "PHASE_COMPLETION_CHECKLIST.md").write_text(
+        "# Phase Completion Checklist\n", encoding="utf-8"
+    )
+    (root / "docs" / "WEB_DEPLOYMENT.md").write_text(
+        "# Web Deployment\n", encoding="utf-8"
+    )
+    (root / "docs" / "GITLAB_SUBMISSION_STEPS.md").write_text(
+        "# GitLab Submission Steps\n", encoding="utf-8"
     )
     (root / "docs" / "ISSUES_PLAN.md").write_text(
         "# Phase 3 Issues Plan\n", encoding="utf-8"
