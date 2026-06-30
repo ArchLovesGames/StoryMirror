@@ -145,6 +145,9 @@ def write_clean_repo(root: Path) -> None:
     (root / "docs" / "GITLAB_SUBMISSION_STEPS.md").write_text(
         "# GitLab Submission Steps\n", encoding="utf-8"
     )
+    (root / "docs" / "FINAL_COMPLIANCE_STEPS.md").write_text(
+        "# Final Compliance Steps\n", encoding="utf-8"
+    )
     (root / "docs" / "ISSUES_PLAN.md").write_text(
         "# Phase 3 Issues Plan\n", encoding="utf-8"
     )

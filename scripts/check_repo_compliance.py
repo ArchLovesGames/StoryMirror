@@ -166,6 +166,7 @@ def check_required_files(root: Path) -> list[str]:
         root / "docs" / "PHASE_COMPLETION_CHECKLIST.md",
         root / "docs" / "WEB_DEPLOYMENT.md",
         root / "docs" / "GITLAB_SUBMISSION_STEPS.md",
+        root / "docs" / "FINAL_COMPLIANCE_STEPS.md",
         root / "docs" / "ISSUES_PLAN.md",
         root / "docs" / "sample-story.txt",
         root / ".pre-commit-config.yaml",

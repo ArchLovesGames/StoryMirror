@@ -95,6 +95,60 @@ No APK or CLI binary is required because StoryMirror is submitted as a web appli
 
 ---
 
+## Final Hackathon Compliance
+
+### Phase 1 — Plan & Spec
+
+- README with project idea
+- Spec Kit setup
+- Constitution
+- Feature specs
+- GitLab issues with assignees, estimates, and due dates
+- Work-division plan
+- AGPLv3 license
+
+### Phase 2 — MVP Web App
+
+- Web app frontend
+- PWA/offline-ready frontend shell
+- Local FastAPI backend
+- Local AI analysis with Ollama CPU mode
+- Model: `qwen2.5:1.5b`
+- Local narration
+- Structured feedback JSON
+- SQLite/local storage
+- Offline demo with Wi-Fi off
+- CPU-only inference
+
+### Phase 3 — Repo Audit
+
+- README
+- CONTRIBUTING
+- USER_MANUAL
+- AGENTS
+- CHANGELOG
+- SECURITY
+- CODE_OF_CONDUCT
+- `.editorconfig`
+- `.env.example`
+- Dockerfile
+- `.dockerignore`
+- pre-commit hooks
+- GitLab CI pipeline
+- formatting check
+- lint check
+- type check
+- test check
+- coverage check
+- security scan
+- secret scanning
+- dependency audit
+- automated changelog with git-cliff
+
+Final GitLab metadata actions are documented in `docs/FINAL_COMPLIANCE_STEPS.md`: set the GitLab project description and create/push tag `v0.1.0`.
+
+---
+
 ## Project Goal
 
 The goal of StoryMirror is to help writers see their story from the outside.
