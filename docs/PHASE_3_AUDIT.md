@@ -20,8 +20,12 @@ npm audit --audit-level=high
 
 ## Backend
 
+Python 3.11 is required for the backend validation toolchain because the pinned
+formatter and audit dependencies do not install on Python 3.9.
+
 ```bash
 cd ..
+python3.11 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 black --check backend tests
