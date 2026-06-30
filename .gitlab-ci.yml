@@ -69,9 +69,11 @@ security_secrets:
   stage: security
   image: python:3.11-slim
   script:
+    - apt-get update
+    - apt-get install -y git
     - python3 -m venv .venv
     - .venv/bin/pip install -r requirements.txt
-    - .venv/bin/detect-secrets scan --baseline .detect-secrets.baseline
+    - .venv/bin/detect-secrets-hook --baseline .detect-secrets.baseline $(git ls-files)
 
 dependency_audit_backend:
   stage: security
@@ -117,12 +119,16 @@ pre_commit:
   variables:
     PRE_COMMIT_HOME: /tmp/storymirror-pre-commit-cache
   script:
+    - apt-get update
+    - apt-get install -y git
     - python3 -m venv .venv
     - .venv/bin/pip install -r requirements.txt
     - .venv/bin/pre-commit run --all-files
 
 changelog_check:
   stage: compliance
-  image: alpine:3.20
+  image:
+    name: orhunp/git-cliff:latest
+    entrypoint: [""]
   script:
     - git-cliff --config cliff.toml --unreleased --strip header
