@@ -2,6 +2,34 @@
 
 Run these commands from the repository root unless noted.
 
+## Final GitLab Metadata
+
+Set the GitLab project description to:
+
+```text
+Offline-first, CPU-first AI reader companion that narrates and analyzes stories locally using Ollama and structured feedback JSON.
+```
+
+Create and push the release tag:
+
+```bash
+git tag -a v0.1.0 -m "StoryMirror Phase 2 MVP"
+git push origin v0.1.0
+```
+
+If reviewers expect a release entry, create it from `v0.1.0` and include:
+
+```text
+StoryMirror Phase 2 MVP:
+- Offline-first web app/PWA shell
+- Local AI analysis using Ollama CPU mode with qwen2.5:1.5b
+- Local narration
+- Structured reader-feedback JSON
+- SQLite/local storage
+- Phase 3 repo audit checks
+- Current public web URL: https://storymirror-rb92dtyzw-archishasingh-5490s-projects.vercel.app/
+```
+
 ## Frontend
 
 Node 22 is required for local frontend checks. On the macOS Homebrew shell runner,

@@ -46,6 +46,23 @@ The root `vercel.json`:
 3. Publishes `frontend/dist`.
 4. Uses the default Vite base path `/`, which matches Vercel's root deployment path.
 
+## Phase 2 MVP Checklist
+
+- Public web app shell is hosted at `https://storymirror-rb92dtyzw-archishasingh-5490s-projects.vercel.app/`.
+- GitLab Pages deployment job is retained in CI for repositories where Pages is available.
+- Paste story text works.
+- Upload `.txt` file works.
+- Story preview preserves paragraphs and line breaks.
+- Local narration works through the backend.
+- Local AI analysis uses Ollama CPU mode with `qwen2.5:1.5b`.
+- Structured feedback JSON is rendered.
+- Highlighted feedback sections are displayed.
+- SQLite/local storage is used by the backend.
+- Offline demo flow is documented.
+- CPU-only inference is documented and preserved.
+- Mock fallback appears when the backend is unavailable.
+- Metrics cards show CPU, memory, inference timing, offline mode, and CPU-only status.
+
 ## GitLab Pages Flow
 
 The `pages` CI job:

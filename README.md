@@ -146,7 +146,7 @@ No APK or CLI binary is required because StoryMirror is submitted as a web appli
 - dependency audit
 - automated changelog with git-cliff
 
-Final GitLab metadata actions are documented in `docs/FINAL_COMPLIANCE_STEPS.md`: set the GitLab project description and create/push tag `v0.1.0`.
+Final GitLab metadata actions are documented in `docs/PHASE_3_AUDIT.md`: set the GitLab project description and create/push tag `v0.1.0`.
 
 ---
 
@@ -395,10 +395,10 @@ storymirror/
 │   └── vite.config.js
 ├── docs/
 │   ├── DEMO_SCRIPT.md
-│   ├── ISSUES_PLAN.md
-│   ├── PHASE_2_CHECKLIST.md
+│   ├── PHASE_3_AUDIT.md
 │   ├── SPEC.md
 │   ├── TESTING.md
+│   ├── WEB_DEPLOYMENT.md
 │   ├── sample-story.txt
 │   └── WORK_DIVISION.md
 ├── scripts/
@@ -721,8 +721,8 @@ CHANGELOG.md
 docs/SPEC.md
 docs/WORK_DIVISION.md
 docs/DEMO_SCRIPT.md
-docs/PHASE_2_CHECKLIST.md
-docs/ISSUES_PLAN.md
+docs/WEB_DEPLOYMENT.md
+docs/PHASE_3_AUDIT.md
 docs/sample-story.txt
 ```
 
@@ -869,7 +869,7 @@ Please follow the project code of conduct.
 ## Phase 3 Planning
 
 Use `CONTRIBUTING.md` for local setup and checks.
-Use `docs/ISSUES_PLAN.md` for the Phase 3 issue breakdown.
+Use `docs/WORK_DIVISION.md` for the Phase 3 issue breakdown.
 Open GitLab issues for bugs, docs fixes, or audit gaps.
 
 ---

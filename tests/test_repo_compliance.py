@@ -130,26 +130,11 @@ def write_clean_repo(root: Path) -> None:
         "# StoryMirror Specification\n", encoding="utf-8"
     )
     (root / "docs" / "DEMO_SCRIPT.md").write_text("# Demo Script\n", encoding="utf-8")
-    (root / "docs" / "PHASE_2_CHECKLIST.md").write_text(
-        "# Phase 2 MVP Checklist\n", encoding="utf-8"
-    )
     (root / "docs" / "PHASE_3_AUDIT.md").write_text(
         "# Phase 3 Audit Commands\n", encoding="utf-8"
     )
-    (root / "docs" / "PHASE_COMPLETION_CHECKLIST.md").write_text(
-        "# Phase Completion Checklist\n", encoding="utf-8"
-    )
     (root / "docs" / "WEB_DEPLOYMENT.md").write_text(
         "# Web Deployment\n", encoding="utf-8"
-    )
-    (root / "docs" / "GITLAB_SUBMISSION_STEPS.md").write_text(
-        "# GitLab Submission Steps\n", encoding="utf-8"
-    )
-    (root / "docs" / "FINAL_COMPLIANCE_STEPS.md").write_text(
-        "# Final Compliance Steps\n", encoding="utf-8"
-    )
-    (root / "docs" / "ISSUES_PLAN.md").write_text(
-        "# Phase 3 Issues Plan\n", encoding="utf-8"
     )
     (root / "docs" / "sample-story.txt").write_text(
         "The rain sounded like old memories returning.\n", encoding="utf-8"
