@@ -165,7 +165,7 @@ pages:
     - node -e "const v=process.versions.node.split('.').map(Number); if (v[0] < 22 && !(v[0] === 20 && v[1] >= 19)) { console.error('Node 20.19+ or 22.12+ required, found ' + process.version); process.exit(1); }"
     - cd frontend
     - npm ci
-    - VITE_BASE_PATH=/storymirror/ npm run build
+    - VITE_BASE_PATH="/${CI_PROJECT_NAME}/" npm run build
     - cd ..
     - rm -rf public
     - mkdir -p public

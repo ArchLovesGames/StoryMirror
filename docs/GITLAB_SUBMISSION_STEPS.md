@@ -4,10 +4,10 @@
 
 ```text
 Application type: Web application
-Live application URL: the GitLab Pages URL shown in the `production` environment
+Live application URL: https://storymirror-rb92dtyzw-archishasingh-5490s-projects.vercel.app/
 GitLab Environment name: production
-GitLab Environment URL: the GitLab Pages URL shown in the `production` environment
-Deployment method: GitLab Pages
+GitLab Environment URL: the GitLab Pages URL shown in the `production` environment when available
+Deployment method: Vercel static hosting; GitLab Pages CI job retained
 Project description: Offline-first, CPU-first AI reader companion that narrates and analyzes stories locally using Ollama and structured feedback JSON.
 ```
 
@@ -25,7 +25,7 @@ StoryMirror is submitted as a web application. The deployed public frontend is a
 
 2. Run the full pipeline on `main`.
 
-3. Confirm the GitLab Pages deployment job succeeds.
+3. Confirm the GitLab Pages deployment job succeeds when Pages is available for the repository.
 
 4. Go to:
 
@@ -35,7 +35,7 @@ StoryMirror is submitted as a web application. The deployed public frontend is a
 
 5. Confirm the `production` environment exists.
 
-6. Confirm the Environment URL is the public GitLab Pages URL shown by GitLab.
+6. Confirm the Environment URL is the public GitLab Pages URL shown by GitLab when Pages is available.
 
 7. Create the release tag:
 
@@ -46,7 +46,7 @@ StoryMirror is submitted as a web application. The deployed public frontend is a
 
 8. Verify README, CONTRIBUTING, CHANGELOG, USER_MANUAL, AGENTS, and Phase docs are present.
 
-9. Submit the live GitLab Pages URL as the web application URL.
+9. Submit the live Vercel URL as the web application URL if GitLab Pages is unavailable.
 
 10. For reviewer demos, use the public URL for the frontend shell and run local Ollama plus the backend for full Local AI mode.
 

@@ -33,19 +33,20 @@ https://code.swecha.org/archishasingh/storymirror
 
 StoryMirror is submitted as a web application.
 
-- Live URL: the GitLab Pages URL shown in the `production` environment
+- Current live URL: https://storymirror-rb92dtyzw-archishasingh-5490s-projects.vercel.app/
+- GitLab Pages URL: the URL shown in the `production` environment when GitLab Pages is available
 - GitLab Environment: `production`
 - Environment URL location: `Operate -> Environments`
-- Deployment target: GitLab Pages static frontend/PWA
+- Deployment target: static React/Vite frontend/PWA
 
 Copy-ready deployment details:
 
 ```text
 Application type: Web application
-Live application URL: the GitLab Pages URL shown in the `production` environment
+Live application URL: https://storymirror-rb92dtyzw-archishasingh-5490s-projects.vercel.app/
 GitLab Environment name: production
-GitLab Environment URL: the GitLab Pages URL shown in the `production` environment
-Deployment method: GitLab Pages
+GitLab Environment URL: the GitLab Pages URL shown in the `production` environment when available
+Deployment method: Vercel static hosting; GitLab Pages CI job retained
 Project description: Offline-first, CPU-first AI reader companion that narrates and analyzes stories locally using Ollama and structured feedback JSON.
 ```
 

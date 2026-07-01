@@ -276,7 +276,7 @@ def check_ci_pipeline(root: Path) -> list[str]:
         "npm ci",
         "npm run lint",
         "npm run build",
-        "vite_base_path=/storymirror/",
+        'vite_base_path="/${ci_project_name}/"',
         "ruff check",
         "black --check",
         "pytest",

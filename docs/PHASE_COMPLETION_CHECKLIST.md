@@ -10,7 +10,8 @@
 
 ## Phase 2 Web App
 
-- Public web URL is configured through GitLab Pages.
+- Public web URL is available through Vercel while GitLab Pages is unavailable.
+- GitLab Pages deployment remains configured in CI.
 - GitLab `production` environment is declared in CI.
 - Environment URL is set to the public GitLab Pages URL.
 - PWA/offline frontend shell support is present.

@@ -1,16 +1,22 @@
 # Web Deployment
 
-StoryMirror is submitted as a web application. The public deployment is the React/Vite frontend built as a static PWA and published with GitLab Pages.
+StoryMirror is submitted as a web application. The public deployment is the React/Vite frontend built as a static PWA. The current review URL is hosted on Vercel because GitLab Pages is not available on the repository, while the GitLab Pages CI job is retained for environments where Pages works.
 
 ## Live URL
 
-Expected GitLab Pages URL:
+Current public URL:
+
+```text
+https://storymirror-rb92dtyzw-archishasingh-5490s-projects.vercel.app/
+```
+
+Expected GitLab Pages URL when Pages is available:
 
 ```text
 $CI_PAGES_URL
 ```
 
-If GitLab assigns a different Pages path, use the URL shown in the Pages job or the `production` environment in GitLab. Do not rely on a hardcoded URL unless the project has a confirmed custom domain.
+If GitLab assigns a different Pages path, use the URL shown in the Pages job or the `production` environment in GitLab. Do not rely on a hardcoded GitLab Pages URL unless the project has a confirmed custom domain.
 
 ## Deployment Details To Paste
 
@@ -18,10 +24,10 @@ Use these values for the Phase 2 web application submission and GitLab Environme
 
 ```text
 Application type: Web application
-Live application URL: $CI_PAGES_URL
+Live application URL: https://storymirror-rb92dtyzw-archishasingh-5490s-projects.vercel.app/
 GitLab Environment name: production
-GitLab Environment URL: $CI_PAGES_URL
-Deployment method: GitLab Pages
+GitLab Environment URL: $CI_PAGES_URL when GitLab Pages is available
+Deployment method: Vercel static hosting; GitLab Pages CI job retained
 Project description: Offline-first, CPU-first AI reader companion that narrates and analyzes stories locally using Ollama and structured feedback JSON.
 ```
 
@@ -31,12 +37,21 @@ Reviewer note:
 The public URL loads the StoryMirror React/Vite PWA shell. For full Local AI mode, run Ollama CPU mode and the FastAPI backend locally; StoryMirror does not use cloud AI APIs and is designed for Wi-Fi-off demos after setup.
 ```
 
+## Vercel Flow
+
+The root `vercel.json`:
+
+1. Runs `npm --prefix frontend ci`.
+2. Builds the frontend with `npm --prefix frontend run build`.
+3. Publishes `frontend/dist`.
+4. Uses the default Vite base path `/`, which matches Vercel's root deployment path.
+
 ## GitLab Pages Flow
 
 The `pages` CI job:
 
 1. Runs `npm ci` in `frontend/`.
-2. Builds the frontend with `VITE_BASE_PATH=/storymirror/ npm run build`.
+2. Builds the frontend with `VITE_BASE_PATH="/${CI_PROJECT_NAME}/" npm run build`.
 3. Copies `frontend/dist` into the GitLab Pages `public/` artifact.
 4. Publishes the artifact as the public web app.
 5. Creates the `production` environment with the Pages URL.
