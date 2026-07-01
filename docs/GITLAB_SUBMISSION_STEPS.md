@@ -14,7 +14,7 @@ Project description: Offline-first, CPU-first AI reader companion that narrates 
 Submission note:
 
 ```text
-StoryMirror is submitted as a web application. The deployed public frontend is a PWA shell. Full local AI analysis runs on the reviewer laptop with Ollama CPU mode, qwen2.5:1.5b, and the local FastAPI backend. No cloud AI APIs or GPU/CUDA dependencies are used.
+StoryMirror is submitted as a web application. The current public frontend is hosted on Vercel as a static React/Vite PWA shell because GitLab Pages is unavailable on the repository. The GitLab Pages CI job and production environment declaration remain in place. Full local AI analysis runs on the reviewer laptop with Ollama CPU mode, qwen2.5:1.5b, and the local FastAPI backend. No cloud AI APIs or GPU/CUDA dependencies are used.
 ```
 
 1. Set the GitLab project description:
@@ -48,6 +48,6 @@ StoryMirror is submitted as a web application. The deployed public frontend is a
 
 9. Submit the live Vercel URL as the web application URL if GitLab Pages is unavailable.
 
-10. For reviewer demos, use the public URL for the frontend shell and run local Ollama plus the backend for full Local AI mode.
+10. For reviewer demos, use the Vercel public URL for the frontend shell and run local Ollama plus the backend for full Local AI mode.
 
 No APK or CLI binary is required because StoryMirror is submitted as a web application.

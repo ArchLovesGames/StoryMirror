@@ -1,5 +1,7 @@
 # Phase 2 MVP Checklist
 
+- [x] Public web app shell hosted at `https://storymirror-rb92dtyzw-archishasingh-5490s-projects.vercel.app/`
+- [x] GitLab Pages deployment job retained in CI for repositories where Pages is available
 - [x] Paste story text
 - [x] Upload `.txt` file
 - [x] Story preview preserves paragraphs and line breaks

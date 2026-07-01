@@ -58,7 +58,7 @@ The `pages` CI job:
 
 ## GitLab Environment
 
-In GitLab, check:
+When GitLab Pages is available, check:
 
 ```text
 Operate -> Environments
@@ -71,7 +71,9 @@ Name: production
 URL: $CI_PAGES_URL
 ```
 
-Reviewers should open the public URL to load the web app UI. The deployed frontend is the web app shell and PWA. For full local AI inference, reviewers should run the backend and Ollama locally because StoryMirror is offline-first, CPU-first, and does not use cloud AI APIs.
+When GitLab Pages is unavailable, submit the Vercel public URL for review and keep the GitLab `production` environment declaration in CI for future Pages runs.
+
+Reviewers should open the Vercel public URL to load the web app UI. The deployed frontend is the web app shell and PWA. For full local AI inference, reviewers should run the backend and Ollama locally because StoryMirror is offline-first, CPU-first, and does not use cloud AI APIs.
 
 ## PWA and Offline Behavior
 

@@ -10,10 +10,11 @@
 
 ## Phase 2 Web App
 
-- Public web URL is available through Vercel while GitLab Pages is unavailable.
+- Public web URL is available through Vercel: `https://storymirror-rb92dtyzw-archishasingh-5490s-projects.vercel.app/`.
 - GitLab Pages deployment remains configured in CI.
 - GitLab `production` environment is declared in CI.
-- Environment URL is set to the public GitLab Pages URL.
+- GitLab environment URL is set to `$CI_PAGES_URL` when GitLab Pages is available.
+- Submission URL uses the Vercel deployment when GitLab Pages is unavailable.
 - PWA/offline frontend shell support is present.
 - Paste story text works.
 - Upload `.txt` works.

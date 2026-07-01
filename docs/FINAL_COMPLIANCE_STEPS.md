@@ -2,6 +2,22 @@
 
 StoryMirror is repository-ready for the Phase 3 audit. The remaining 100% compliance items are GitLab metadata actions that must be visible in the GitLab project.
 
+## Current Web Deployment
+
+Use this public web URL for review while GitLab Pages is unavailable:
+
+```text
+https://storymirror-rb92dtyzw-archishasingh-5490s-projects.vercel.app/
+```
+
+Deployment method:
+
+```text
+Vercel static hosting for the current public URL; GitLab Pages CI job retained for repositories where Pages is available.
+```
+
+The public URL loads the React/Vite PWA shell. Full Local AI mode still runs on the reviewer laptop through Ollama CPU mode and the local FastAPI backend. StoryMirror does not use cloud AI APIs.
+
 ## Required Manual GitLab Actions for 100%
 
 ### 1. Set GitLab Project Description
@@ -49,6 +65,7 @@ StoryMirror Phase 2 MVP:
 - Structured reader-feedback JSON
 - SQLite/local storage
 - Phase 3 repo audit checks
+- Current public web URL: https://storymirror-rb92dtyzw-archishasingh-5490s-projects.vercel.app/
 ```
 
 ## Local Verification Commands
