@@ -1,50 +1,38 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# StoryMirror Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Local-Only Inference
+All story analysis and narration must run through the local FastAPI backend and local Ollama runtime. No cloud AI APIs, remote TTS services, or external inference endpoints are allowed.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. CPU-First Execution
+The MVP must remain usable on CPU-only hardware. Do not add GPU/CUDA dependencies or code paths that require accelerator hardware.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Preserve the MVP Surface
+Keep the core user workflow intact: paste story text, upload `.txt` files, preview content, analyze locally, render structured feedback, narrate locally, and show metrics.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Real Checks Only
+Formatting, linting, type checking, tests, coverage, security scans, secret scanning, dependency audits, and pre-commit hooks must remain real runnable checks. Do not replace them with stubs, `echo` commands, or disabled jobs.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Minimal, Auditable Changes
+Prefer the smallest change that fixes the issue. Keep generated files, local caches, build output, and environment-specific data out of commits unless they are required repository artifacts.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+## Technical Constraints
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+- Frontend: React, Vite, plain CSS.
+- Backend: Python, FastAPI, SQLite/local storage.
+- Model: `qwen2.5:1.5b`.
+- Deployment: GitLab Pages for the public frontend shell.
+- License: AGPLv3.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+## Quality Gates
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+- Black, Ruff, mypy, pytest, pytest-cov, Bandit, pip-audit, npm audit, detect-secrets, and pre-commit must remain enabled.
+- GitLab CI jobs must run real commands and remain runnable on a local GitLab runner.
+- Documentation for Phase 2 web deployment and Phase 3 audit steps must stay current when behavior changes.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution governs StoryMirror implementation and audit work. If a change conflicts with these principles, the change should be rejected or revised before merge. When requirements are unclear, preserve the existing offline-first, CPU-first behavior and the current MVP workflow.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-07-01 | **Last Amended**: 2026-07-01

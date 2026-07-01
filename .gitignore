@@ -4,6 +4,8 @@ node_modules/
 !.dockerignore
 !.editorconfig
 !.nvmrc
+!.specify/
+!.specify/**
 frontend/node_modules/
 frontend/dist/
 .venv/
