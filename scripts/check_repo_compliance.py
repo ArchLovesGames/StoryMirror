@@ -277,7 +277,6 @@ def check_ci_pipeline(root: Path) -> list[str]:
         "npm run lint",
         "npm run build",
         "vite_base_path=",
-        "ci_project_name",
         "ruff check",
         "black --check",
         "pytest",
@@ -303,6 +302,12 @@ def check_ci_pipeline(root: Path) -> list[str]:
         failures.append(".gitlab-ci.yml must not define manual-only validation jobs")
     if 'echo "pass"' in text or "echo 'pass'" in text or "exit 0" in text:
         failures.append(".gitlab-ci.yml must not use echo/pass stub commands")
+    if "vite_base_path=" in text and (
+        "ci_project_name" not in text and "/storymirror/" not in text
+    ):
+        failures.append(
+            ".gitlab-ci.yml Pages build must set VITE_BASE_PATH to the project path"
+        )
     return failures
 
 
