@@ -21,10 +21,10 @@ npm install
 
 ## Start Local AI
 
-Run Ollama locally:
+Run Ollama locally in CPU mode:
 
 ```bash
-ollama serve
+OLLAMA_HOST=127.0.0.1:11435 OLLAMA_LLM_LIBRARY=cpu OLLAMA_NO_CLOUD=1 ollama serve
 ```
 
 Pull the CPU-friendly model:
@@ -41,7 +41,9 @@ Backend:
 
 ```bash
 source .venv/bin/activate
-uvicorn backend.main:app --reload
+export OLLAMA_BASE_URL=http://127.0.0.1:11435
+export OLLAMA_MODEL=qwen2.5:1.5b
+python -m uvicorn backend.main:app --reload
 ```
 
 Frontend:
@@ -90,8 +92,10 @@ No cloud API is required for the demo after setup.
 Open the live deployed web app:
 
 ```text
-https://archishasingh.code.swecha.org/storymirror
+https://storymirror-rb92dtyzw-archishasingh-5490s-projects.vercel.app/
 ```
+
+This is the current Vercel-hosted public URL. GitLab Pages deployment remains configured in CI for repositories where Pages is available.
 
 Install the PWA if the browser offers the install option. After first load, the frontend shell can reopen offline from the service worker cache.
 
@@ -123,3 +127,9 @@ To test with Wi-Fi off:
 8. Check the Metrics panel.
 
 `Local AI mode` means the frontend received valid structured feedback from the local backend. `Mock/Fallback mode` means the backend request failed, the backend returned an error, or the response did not contain the required feedback fields.
+
+## Runtime Status Notes
+
+The public Vercel app is a static frontend shell. It shows the backend and Local AI as disconnected until the reviewer runs the FastAPI backend and Ollama locally on the same laptop.
+
+If Wi-Fi is turned off after the first public load, the service worker can reopen the frontend shell from cache. Backend requests, narration, metrics, and Local AI feedback still require the local backend and Ollama processes to keep running.
